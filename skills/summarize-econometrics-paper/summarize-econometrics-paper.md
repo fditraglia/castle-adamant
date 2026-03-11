@@ -1,0 +1,158 @@
+---
+description: Produce a structured summary of an econometrics or statistics paper from its converted markdown file.
+---
+
+# Summarize Econometrics Paper
+
+Produce a structured `SUMMARY.md` for an econometrics or statistics paper. The input is a converted `.md` file (with `<!-- p.N -->` page markers) produced by the `convert-paper` skill.
+
+The user will specify the path to the `.md` file. If they give a directory, glob for the `.md` file inside it (excluding `SUMMARY.md`).
+
+## How to read the paper
+
+These principles guide how the sub-agents approach the paper:
+
+- Simulations and applications illuminate the theory — note what the DGP/application reveals about assumptions and when the method works
+- Simplify notation where possible without losing precision — state theorems clearly, use simpler notation when it helps, but stay technically accurate
+- Separate core assumptions from regularity conditions
+- Skeptically evaluate whether asymptotics are validated by finite-sample evidence
+- Understand the logical structure: which assumptions drive which results
+
+## Step 1: Dispatch four sub-agents in parallel
+
+Launch four sub-agents using the Agent tool. Each reads the **full** `.md` file and extracts one specific aspect, with `(p.N)` page references throughout. All four run in parallel.
+
+### Agent 1: Overview
+
+Extract:
+- Authors, year, journal, title, full citation
+- Paper type: pure theory / methods + application / computational / etc.
+- A 2-3 sentence plain-language description of the contribution — more precise than the abstract
+- Page references to introduction and conclusion
+
+Return a structured report with these fields.
+
+### Agent 2: Key Results
+
+For each major theorem, proposition, or lemma:
+- State the result in **simplified notation** (fewer covariates, concrete special cases where helpful)
+- Identify **core assumptions** that drive the result vs. regularity conditions
+- Give a plain-language interpretation
+- Show the logical dependency: which assumptions → which results
+
+If the paper has empirical findings rather than theorems, extract the main specification results.
+
+Return `(p.N)` references for every result. Show the assumption→result dependency structure clearly.
+
+### Agent 3: Examples (Simulations + Applications)
+
+Extract:
+- **Simulation study**: DGP, estimators compared, sample sizes, whether finite-sample results match asymptotic predictions, what the simulation reveals about when the method works vs. breaks down
+- **Empirical application**: setting, data, specification, what results show about practical value
+- Explicitly note **what the DGP/application reveals about the assumptions** — e.g., "The DGP satisfies assumptions 1-3 but varies assumption 4, showing that..."
+
+If the paper has **neither** simulation nor application, report this explicitly — it means asymptotics are untested, which is informative.
+
+Return `(p.N)` references.
+
+### Agent 4: Literature Positioning (Skeptical)
+
+Extract:
+- The **3-5 papers this one truly builds on** — real intellectual precursors, not polite citations
+- What this paper claims is new relative to those
+- Gaps or omissions in the literature discussion
+- Claims about novelty or positioning that should be verified against the cited papers
+- Use consistent **Author (Year)** references so downstream agents can cross-reference across summaries
+
+Return `(p.N)` references to the introduction and related work sections.
+
+### Sub-agent prompt template
+
+When launching each sub-agent, structure the prompt as:
+
+```
+You are extracting [ASPECT] from an econometrics/statistics paper.
+
+Read the full paper at: [PATH]
+
+[SPECIFIC INSTRUCTIONS FROM ABOVE]
+
+Return a structured report with (p.N) page references throughout.
+Do not write any files — just return your report as text.
+```
+
+## Step 2: Synthesize
+
+After all four agents return, read their reports and write `SUMMARY.md`.
+
+### Synthesis rules
+
+1. **Write an overview paragraph** that captures the gist — what the paper does and why it matters. Plain language, no math.
+
+2. **Compile the detailed sections** from the agent reports. The technical content (results, assumptions) is the core — give it the space it needs.
+
+3. **Connect simulations/applications to theory** where relevant — e.g., "Theorem 2 requires assumption X; the simulation (p.8) shows this matters most when N < 200."
+
+4. **Omit sections that are empty.** If there's no simulation, don't include an empty "Simulations and Applications" section. If notation is standard, omit the Notation section.
+
+5. **Ensure (p.N) references throughout.**
+
+6. **Length scales with content.** A 5-page theory note: 300-500 words. A 40-page methods paper with simulations and application: 800-1200 words. Use bullet points for results and assumptions, prose for overview and literature context, math where precision requires it.
+
+### Output format
+
+Write `SUMMARY.md` as a sibling to the input `.md` file:
+
+```markdown
+# [Author(s)] ([Year]): [Short title]
+
+**Full citation**: [Authors, title, journal, volume, pages]
+**Type**: [Pure theory | Methods + application | Computational | etc.]
+
+## Overview
+
+[A short paragraph. What does this paper do, and why does it matter?
+Plain language, no math.]
+
+## Results and Assumptions
+
+[For each major result:
+- Statement (with math where needed, simplified notation)
+- Core assumptions that drive it (not regularity conditions)
+- Plain-language interpretation
+Where simulations/applications illuminate results, note the connection.
+(p.N) references for every result.]
+
+## Simulations and Applications
+
+[Only if the paper has these. DGP details, comparisons,
+finite-sample performance, empirical findings.
+Omit this entire section for pure theory papers.]
+
+## Literature Context
+
+[3-5 true precursors with Author (Year) references.
+Claimed contribution. Gaps or claims worth verifying.
+(p.N) references.]
+
+## Notation
+
+[Only if non-standard notation is worth recording. Omit if standard.]
+
+## Index
+
+[Page-referenced pointers to sections of the full text.
+How Claude decides which pages to read when it needs more detail.]
+- Introduction and motivation (p.1)
+- Main assumptions (p.3)
+- Theorem 1: consistency (p.4-5)
+- ...
+```
+
+## Step 3: Report
+
+Tell the user:
+- The summary has been written to `SUMMARY.md`
+- A brief note on what sections were included/omitted and why
+- Any areas where the sub-agents flagged uncertainty (e.g., unclear notation, missing citation details)
+- Invite the user to review and iterate
