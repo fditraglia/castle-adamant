@@ -15,14 +15,18 @@ convert-paper <PDF_PATH> -o <OUTPUT_DIR>
 ```
 
 - If the user specifies an output directory, use it.
-- If not, default to `references/converted/` in the current project.
-- The tool creates a subdirectory named after the PDF (e.g., `references/converted/Smith2024/Smith2024.md`).
+- If not, default to `references/` in the current project.
+- The tool creates a subdirectory named after the PDF (e.g., `references/Smith2024/Smith2024.md`).
 
 Tell the user the conversion is running — it takes a few minutes per paper (longer on first run when Marker's models are downloaded).
 
 ## Step 2: Clean up with a sub-agent
 
-After conversion, launch a sub-agent to clean up the markdown. The sub-agent should read the converted `.md` file and fix these specific issues:
+After conversion, launch a sub-agent to clean up the markdown. The sub-agent should:
+- Read the converted `.md` file
+- Read the **original PDF** (using the Read tool with the `pages` parameter) to verify fixes against the source
+
+The sub-agent works through each page of the markdown, consulting the corresponding PDF page when anything looks wrong. This is essential for older/scanned papers where OCR garbles symbols.
 
 ### 2a. Heal page-boundary paragraph breaks
 
@@ -30,33 +34,50 @@ Find cases where a paragraph is split across a `<!-- p.N -->` marker mid-sentenc
 - Text before the marker does NOT end with sentence-ending punctuation (`.`, `:`, `?`, `!`)
 - Text after the marker does NOT start with a heading, list item, figure, table, or equation block
 
-Fix by joining the text into one paragraph, keeping the `<!-- p.N -->` marker on its own line between them.
+Fix by joining the text into one paragraph, moving the `<!-- p.N -->` marker to a natural paragraph boundary nearby.
 
-### 2b. Fix degraded math notation
+### 2b. Fix degraded text and math notation
 
-Find plain-text mathematical symbols that should be LaTeX. Common patterns:
-- Greek letters as unicode or plain text (e.g., `α₀` → `$\alpha_0$`)
-- Subscripts/superscripts outside math mode (e.g., `p*` → `$p^*$` when in mathematical context)
+Compare the markdown against the PDF to find and fix:
 
-**Only fix these when they appear in mathematical context.** Do not convert plain-text references to variables when the author is using them in running prose (e.g., "the parameter β" is fine as `$\beta$` but "beta version" should not be touched).
+- **Garbled fraktur/script letters**: OCR frequently mangles these (e.g., `5f` for 𝔉, `3C` for 𝔛, `ae` for 𝔎). Look for nonsensical short strings in mathematical context that don't match the PDF. Use consistent fraktur (`\mathfrak{}`) or script (`\mathcal{}`) notation throughout.
+- **Mangled Greek letters and symbols**: e.g., `a` for α, `,uG` for μ_G, `E` for ∈
+- **OCR line-break artifacts**: e.g., `dis tributions` for `distributions`, `one-dimen sional` for `one-dimensional`
+- **Truncated text**: words or expressions cut off (e.g., `p(0 .` for `p (0 < p < 1)`)
+- **Wrong footnote markers**: e.g., apostrophe `'` for superscript `<sup>1</sup>`, `normal2` for `normal<sup>2</sup>`
+- **Plain-text math that should be LaTeX**: subscripts, superscripts, Greek letters in mathematical context
 
-### 2c. Clean table artifacts
+**When the OCR is too garbled to reconstruct confidently**, even after consulting the PDF, mark the passage with `<!-- [OCR degraded — verify against original, p.N] -->`.
+
+### 2c. Triage images
+
+For each image reference (`![]()`) in the markdown, view the actual image file and classify it:
+
+1. **Delete** — logos, decorations, publisher marks, page artifacts, watermarks. Remove the `![]()` reference from the markdown and delete the image file.
+
+2. **Transcribe & delete** — equations, tables, or text that Marker extracted as an image instead of as markdown/LaTeX. Transcribe the content into the markdown (as LaTeX for equations, markdown table for tables), then delete the image file.
+
+3. **Keep & describe** — substantive figures (plots, diagrams, charts, illustrations). Add descriptive alt text inside the brackets: `![Description of the figure](filename.jpeg)`. Keep the image file.
+
+### 2d. Clean table artifacts
 
 - Remove rows that are entirely stray dots (`· · ·` or `. . .`)
 - Fix cells that contain only alignment artifacts
 - Do NOT alter the substantive content of any table
 
-### 2d. Rules
+### 2e. Rules
 
 - Do NOT change the substance of any text — only fix formatting/encoding issues
 - Do NOT add commentary or annotations beyond what Marker produced
 - Do NOT remove the `<span id="...">` tags — they are cross-reference anchors
-- Keep all `<!-- p.N -->` markers
-- Preserve all image references
+- Keep all `<!-- p.N -->` markers (move them if needed, but don't delete them)
+- Be consistent with notation: if a symbol appears correctly on one page, use the same rendering for the garbled version on another page
 
 ## Step 3: Report
 
 After cleanup, report:
 - How many pages were converted
-- How many fixes were made (by category)
-- Any sections that look suspicious and may need manual review (e.g., complex multi-line equations, large tables)
+- A summary of fixes made (by category: text healing, math notation, page breaks, images)
+- Image triage results: how many deleted (artifacts), transcribed (to LaTeX/markdown), kept (substantive figures)
+- Any sections flagged as `<!-- [OCR degraded] -->` that need manual review
+- Any other sections that look suspicious (e.g., complex multi-line equations, large tables)
