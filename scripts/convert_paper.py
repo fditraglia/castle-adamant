@@ -2,54 +2,49 @@
 """Convert an academic PDF to annotated markdown using Marker.
 
 Usage:
-    uv run python scripts/convert_paper.py paper.pdf
-    uv run python scripts/convert_paper.py paper.pdf -o output/
+    convert-paper paper.pdf
+    convert-paper paper.pdf -o output/
 """
 
 import argparse
-import json
+import os
 import re
-import subprocess
 import sys
-import tempfile
 from pathlib import Path
+
+# Suppress noisy warnings before importing marker
+os.environ["GRPC_VERBOSITY"] = "ERROR"
+os.environ["GLOG_minloglevel"] = "2"
+os.environ["PYTORCH_ENABLE_MPS_FALLBACK"] = "1"
 
 # Marker inserts {page_id} followed by 48 dashes as page separators
 PAGE_SEP_PATTERN = re.compile(r"\n\n\{(\d+)\}-{48}\n\n")
 
 
 def run_marker(pdf_path: Path, output_dir: Path) -> Path:
-    """Run marker_single with pagination enabled, return path to output markdown."""
-    # Write a temporary config to enable paginate_output
-    with tempfile.NamedTemporaryFile(
-        mode="w", suffix=".json", delete=False
-    ) as config_file:
-        json.dump({"paginate_output": True}, config_file)
-        config_path = config_file.name
+    """Run Marker with pagination enabled, return path to output markdown."""
+    from marker.converters.pdf import PdfConverter
+    from marker.models import create_model_dict
+    from marker.output import save_output
 
-    try:
-        result = subprocess.run(
-            [
-                "marker_single",
-                str(pdf_path),
-                "--output_format", "markdown",
-                "--output_dir", str(output_dir),
-                "--config_json", config_path,
-            ],
-            capture_output=True,
-            text=True,
-        )
-    finally:
-        Path(config_path).unlink(missing_ok=True)
+    models = create_model_dict()
 
-    if result.returncode != 0:
-        print(f"Marker failed:\n{result.stderr}", file=sys.stderr)
-        sys.exit(1)
+    config = {"paginate_output": True}
 
-    # Marker creates output_dir/stem/stem.md
+    converter = PdfConverter(
+        config=config,
+        artifact_dict=models,
+        processor_list=None,
+        renderer="marker.renderers.markdown.MarkdownRenderer",
+    )
+    rendered = converter(str(pdf_path))
+
     stem = pdf_path.stem
-    md_file = output_dir / stem / f"{stem}.md"
+    out_folder = output_dir / stem
+    out_folder.mkdir(parents=True, exist_ok=True)
+    save_output(rendered, str(out_folder), stem)
 
+    md_file = out_folder / f"{stem}.md"
     if not md_file.exists():
         print(f"Expected output not found: {md_file}", file=sys.stderr)
         sys.exit(1)
