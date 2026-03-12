@@ -1,0 +1,122 @@
+---
+description: Convert a LaTeX paper to clean markdown. Accepts a local .tex file/directory or an arXiv ID.
+---
+
+# Convert TeX Paper
+
+Convert a LaTeX paper to clean, searchable markdown. Two input modes:
+
+- **Local**: path to a `.tex` file or a directory containing one
+- **arXiv**: an arXiv ID (e.g., `2301.00001` or `2301.00001v2`)
+
+Output goes to `references/` in the current project (or a user-specified directory), matching the same structure as `convert-paper`.
+
+## Step 1: Acquire source
+
+### If the user gives a local path
+
+- If it's a `.tex` file, use its parent directory as the project root.
+- If it's a directory, find the main `.tex` file — the one containing `\documentclass`. If there are multiple candidates, ask the user which one.
+
+### If the user gives an arXiv ID
+
+Download and extract the source:
+
+```bash
+mkdir -p /tmp/arxiv-<ID>
+curl -L -o /tmp/arxiv-<ID>/source.tar.gz "https://arxiv.org/e-print/<ID>"
+cd /tmp/arxiv-<ID>
+```
+
+arXiv sources are usually tarballs but occasionally single files. Try extracting:
+
+```bash
+tar xzf source.tar.gz 2>/dev/null || mv source.tar.gz source.tex
+```
+
+Then find the main `.tex` file as above.
+
+For arXiv papers, also fetch metadata to help name the output:
+
+```bash
+curl -s "https://export.arxiv.org/api/query?id_list=<ID>"
+```
+
+This returns Atom XML with title, authors, and year.
+
+## Step 2: Inventory the project
+
+Before converting, scan the LaTeX source to understand what we're working with. Read the main `.tex` file and report:
+
+- All `\input{}`/`\include{}` targets
+- Bibliography file(s) — look for `\bibliography{...}` or `\addbibresource{...}`
+- Image references — grep for `\includegraphics` and note the file formats
+- Whether there are TikZ/PGFPlots figures (inline code that generates images at compile time)
+
+## Step 3: Convert with Pandoc
+
+Build and run the Pandoc command:
+
+```bash
+pandoc <main.tex> \
+  --from latex \
+  --to markdown \
+  --wrap=none \
+  --markdown-headings=atx \
+  [--citeproc --bibliography=<bib-file>] \
+  --resource-path=<project-root>:<figure-dirs> \
+  -o <output.md>
+```
+
+- Use `--citeproc` and `--bibliography` only if a `.bib` file was found.
+- Set `--resource-path` to include the project root and any subdirectories where images or input files live (e.g., `figures/`, `sections/`, `images/`).
+- If there are multiple `.bib` files, pass each with a separate `--bibliography` flag.
+
+## Step 4: Handle images
+
+For each image referenced in the markdown:
+
+- **PNG/JPEG**: copy to the output directory. Update the path in the markdown.
+- **PDF figures**: convert to PNG using `pdftoppm -png -r 300 <file>.pdf <output-prefix>`, then reference the PNG. If `pdftoppm` fails, try `sips -s format png <file>.pdf --out <file>.png`.
+- **EPS figures**: convert via `epstopdf` then `pdftoppm`, or flag as unresolved.
+- **TikZ/PGFPlots** (no image file — code in the `.tex`): leave a note in the markdown: `<!-- TikZ figure: see LaTeX source for code -->`. Tell the user in the report.
+
+## Step 5: Light cleanup
+
+Read through the converted markdown and fix Pandoc conversion artifacts. This is a **quick scan**, not a page-by-page audit — the LaTeX source is authoritative, so there's no need to verify against a PDF.
+
+Common Pandoc artifacts to fix:
+
+- **Theorem environments**: Pandoc may not format custom `\newtheorem` environments cleanly. Reformat as bold labels: `**Theorem 1.** ...`, `**Proposition 2.** ...`, etc.
+- **Proof environments**: ensure they start with **Proof.** and end clearly.
+- **Stray LaTeX commands**: `\label{...}`, `\ref{...}`, `\eqref{...}` that Pandoc didn't resolve. Remove labels, replace refs with descriptive text if possible, or leave as-is if the reference target is unclear.
+- **Algorithm environments**: `algorithmic`, `algorithm2e` — Pandoc often drops these. If missing from the output, transcribe from the source as a code block or structured pseudocode.
+- **Raw LaTeX blocks**: Pandoc sometimes wraps unconverted content in raw blocks. Check if these need manual conversion.
+
+Do NOT:
+- Rewrite or rephrase any text
+- Add commentary
+- Restructure sections
+
+## Step 6: Name and place the output
+
+Create the output directory following the project's naming convention:
+
+- **arXiv papers**: derive from metadata — `<lastnames><year><keyword>` in lowercase, e.g., `haiderstephens2025misclassification`
+- **Local papers**: use the source directory name, or ask the user
+
+Output structure:
+```
+references/<name>/
+├── <name>.md        (the converted markdown)
+└── *.png / *.jpeg   (any images)
+```
+
+## Step 7: Report
+
+Tell the user:
+- Conversion complete, where the output is
+- How citations were handled (resolved via `.bib` or left as-is)
+- Any images that were converted (PDF→PNG) or flagged (TikZ)
+- Any Pandoc artifacts that were fixed
+- Any content that looks incomplete or suspicious (dropped algorithm blocks, unconverted environments)
