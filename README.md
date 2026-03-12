@@ -16,7 +16,8 @@ These skills form a pipeline. Run them in order on any paper.
 |---|---|
 | `/convert-paper` | PDF → markdown with `<!-- p.N -->` page markers (uses [marker-pdf](https://github.com/VikParuchuri/marker)), then an LLM cleanup pass |
 | `/convert-tex-paper` | LaTeX or arXiv ID → markdown via Pandoc. Resolves citations from `.bib` or `.bbl` files |
-| `/summarize-econometrics-paper` | 4 parallel sub-agents extract overview, results, examples, and literature context → `SUMMARY.md` |
+| `/summarize-econometrics-paper` | 4 parallel sub-agents extract overview, results, examples, and literature context → `SUMMARY.md` (theory/methods papers) |
+| `/summarize-applied-paper` | 4 parallel sub-agents extract overview, research design, results, and context → `SUMMARY.md` (applied papers) |
 | `/check-proofs` | Parallel sub-agents verify each proof step-by-step, a second round checks implicit steps → `PROOF-CHECK.md` |
 
 ### Cross-model verification
@@ -97,6 +98,7 @@ Inside any project with Claude Code:
 /convert-paper ~/Downloads/Smith2024.pdf
 /convert-tex-paper 2301.00001
 /summarize-econometrics-paper references/Smith2024/
+/summarize-applied-paper references/Jones2023/
 /check-proofs references/Smith2024/
 /second-opinion check my summary of Smith 2024
 /zoom-summary
