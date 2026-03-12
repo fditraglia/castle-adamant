@@ -11,6 +11,7 @@ Paper-writing tools for Claude Code.
 ## Skills
 
 - `convert-paper` — PDF to markdown with page markers, then LLM cleanup sub-agent
+- `summarize-paper` — dispatcher: classifies paper type and invokes the right summarizer
 - `summarize-econometrics-paper` — 4 parallel sub-agents (overview, results, examples, literature) synthesized into `SUMMARY.md` (theory/methods papers)
 - `summarize-applied-paper` — 4 parallel sub-agents (overview, research design, results, context) synthesized into `SUMMARY.md` (applied papers)
 - `summarize-theory-paper` — 4 parallel sub-agents (overview, model, results/intuition, context) synthesized into `SUMMARY.md` (economic theory papers)
