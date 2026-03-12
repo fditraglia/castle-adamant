@@ -68,7 +68,12 @@ pandoc <main.tex> \
   -o <output.md>
 ```
 
-- Use `--citeproc` and `--bibliography` only if a `.bib` file was found.
+- **Local projects with a `.bib` file**: use `--citeproc` and `--bibliography` to resolve citations.
+- **arXiv source (no `.bib`, only `.bbl`)**: do NOT use `--citeproc`. Instead, after Pandoc finishes, resolve citations with:
+  ```bash
+  resolve-bbl-citations <output.md> <paper.bbl>
+  ```
+  This parses the `.bbl` to extract key→author-year mappings and replaces raw `\cite`/`\citet`/`\citep` keys in the markdown. Handles both natbib and biblatex `.bbl` formats.
 - Set `--resource-path` to include the project root and any subdirectories where images or input files live (e.g., `figures/`, `sections/`, `images/`).
 - If there are multiple `.bib` files, pass each with a separate `--bibliography` flag.
 

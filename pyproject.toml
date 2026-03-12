@@ -18,3 +18,4 @@ packages = ["scripts"]
 
 [project.scripts]
 convert-paper = "scripts.convert_paper:main"
+resolve-bbl-citations = "scripts.resolve_bbl_citations:main"
