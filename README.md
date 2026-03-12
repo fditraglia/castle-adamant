@@ -18,6 +18,7 @@ These skills form a pipeline. Run them in order on any paper.
 | `/convert-tex-paper` | LaTeX or arXiv ID → markdown via Pandoc. Resolves citations from `.bib` or `.bbl` files |
 | `/summarize-econometrics-paper` | 4 parallel sub-agents extract overview, results, examples, and literature context → `SUMMARY.md` (theory/methods papers) |
 | `/summarize-applied-paper` | 4 parallel sub-agents extract overview, research design, results, and context → `SUMMARY.md` (applied papers) |
+| `/summarize-theory-paper` | 4 parallel sub-agents extract overview, model, results with intuition, and context → `SUMMARY.md` (economic theory papers) |
 | `/check-proofs` | Parallel sub-agents verify each proof step-by-step, a second round checks implicit steps → `PROOF-CHECK.md` |
 
 ### Cross-model verification

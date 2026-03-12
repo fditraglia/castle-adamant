@@ -13,6 +13,7 @@ Paper-writing tools for Claude Code.
 - `convert-paper` — PDF to markdown with page markers, then LLM cleanup sub-agent
 - `summarize-econometrics-paper` — 4 parallel sub-agents (overview, results, examples, literature) synthesized into `SUMMARY.md` (theory/methods papers)
 - `summarize-applied-paper` — 4 parallel sub-agents (overview, research design, results, context) synthesized into `SUMMARY.md` (applied papers)
+- `summarize-theory-paper` — 4 parallel sub-agents (overview, model, results/intuition, context) synthesized into `SUMMARY.md` (economic theory papers)
 - `check-proofs` — parallel sub-agents verify each proof, second round checks implicit steps, synthesized into `PROOF-CHECK.md`
 - `zoom-summary` — transcribe Zoom recording with local whisper.cpp, flag off-topic tangents, summarize into meeting notes
 - `second-opinion` — independent review of Claude's work via OpenAI Codex, with steelmanning sub-agents to counter creator bias
