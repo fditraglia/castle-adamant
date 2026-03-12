@@ -92,11 +92,13 @@ Read through the converted markdown and fix Pandoc conversion artifacts. This is
 
 Common Pandoc artifacts to fix:
 
-- **Theorem environments**: Pandoc may not format custom `\newtheorem` environments cleanly. Reformat as bold labels: `**Theorem 1.** ...`, `**Proposition 2.** ...`, etc.
-- **Proof environments**: ensure they start with **Proof.** and end clearly.
-- **Stray LaTeX commands**: `\label{...}`, `\ref{...}`, `\eqref{...}` that Pandoc didn't resolve. Remove labels, replace refs with descriptive text if possible, or leave as-is if the reference target is unclear.
+- **Fenced div wrappers around theorem environments**: Pandoc wraps every custom `\newtheorem` environment in a `::: {#thm:name .thm}` fenced div block. This happens for every paper that uses `\newtheorem`. Remove the `:::` wrapper lines, keeping the bold label and content inside. Reformat as `**Theorem 1.** ...`, `**Proposition 2.** ...`, etc.
+- **Proof environments**: ensure they start with **Proof.** and end clearly. Remove any `:::` div wrappers here too.
+- **Cross-reference attribute suffixes**: Pandoc turns `\ref{...}` into verbose markdown links like `[1](#assump:model){reference-type="ref" reference="assump:model"}`. Strip the `{reference-type=... reference=...}` attribute suffix and simplify to just the display text (e.g., `1` or `Assumption 1`).
+- **Unresolved custom commands**: Custom LaTeX commands from `.sty` files or the preamble (e.g., `\indep`, `\E`, `\Var`) may pass through as raw LaTeX. Scan the preamble or any `.sty` files for `\newcommand`/`\DeclareMathOperator` definitions and check whether any survived unconverted in the output. Replace with their expansions.
 - **Algorithm environments**: `algorithmic`, `algorithm2e` — Pandoc often drops these. If missing from the output, transcribe from the source as a code block or structured pseudocode.
 - **Raw LaTeX blocks**: Pandoc sometimes wraps unconverted content in raw blocks. Check if these need manual conversion.
+- **Unresolved citations**: After running Pandoc with `--citeproc`, check for unresolved citation keys — they show up as `(**key?**)` in the output. Report any to the user.
 
 Do NOT:
 - Rewrite or rephrase any text
