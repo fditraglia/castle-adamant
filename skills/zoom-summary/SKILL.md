@@ -1,3 +1,7 @@
+---
+description: Transcribe a Zoom recording with local whisper.cpp, flag off-topic tangents, and summarize into structured meeting notes.
+---
+
 # Zoom Meeting Summary
 
 *v1.0 — Transcribe a Zoom recording and summarize it into meeting notes*

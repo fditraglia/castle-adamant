@@ -15,24 +15,12 @@ Paper-writing tools for Claude Code.
 - `check-proofs` — parallel sub-agents verify each proof, second round checks implicit steps, synthesized into `PROOF-CHECK.md`
 - `zoom-summary` — transcribe Zoom recording with local whisper.cpp, flag off-topic tangents, summarize into meeting notes
 
-## Global Installation
+## Adding a new skill
 
-Skills are symlinked into `~/.claude/skills/` so they're available in any project:
-
-```
-~/.claude/skills/convert-paper/SKILL.md → castle-adamant/skills/convert-paper/SKILL.md
-~/.claude/skills/summarize-econometrics-paper/SKILL.md → castle-adamant/skills/summarize-econometrics-paper/SKILL.md
-~/.claude/skills/check-proofs/SKILL.md → castle-adamant/skills/check-proofs/SKILL.md
-~/.claude/skills/zoom-summary/SKILL.md → castle-adamant/skills/zoom-summary/SKILL.md
-```
-
-When adding a new skill, create it in `skills/<name>/SKILL.md` and symlink it:
-
-```bash
-mkdir -p ~/.claude/skills/<name>
-ln -s /Users/francisditraglia/castle-adamant/skills/<name>/SKILL.md ~/.claude/skills/<name>/SKILL.md
-```
+1. Create `skills/<name>/SKILL.md`
+2. Run `bash scripts/install-skills.sh` to symlink it globally
+3. Restart Claude Code to pick it up
 
 ## Python
 
-Uses `uv` for package management. Installed as a CLI tool via `uv tool install`.
+Uses `uv` for package management. CLI tools installed via `uv tool install .`.
