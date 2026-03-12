@@ -12,6 +12,7 @@ Paper-writing tools for Claude Code.
 
 - `convert-paper` — PDF to markdown with page markers, then LLM cleanup sub-agent
 - `summarize-econometrics-paper` — 4 parallel sub-agents (overview, results, examples, literature) synthesized into `SUMMARY.md`
+- `check-proofs` — parallel sub-agents verify each proof, second round checks implicit steps, synthesized into `PROOF-CHECK.md`
 
 ## Global Installation
 
@@ -20,6 +21,7 @@ Skills are symlinked into `~/.claude/skills/` so they're available in any projec
 ```
 ~/.claude/skills/convert-paper/SKILL.md → castle-adamant/skills/convert-paper/SKILL.md
 ~/.claude/skills/summarize-econometrics-paper/SKILL.md → castle-adamant/skills/summarize-econometrics-paper/SKILL.md
+~/.claude/skills/check-proofs/SKILL.md → castle-adamant/skills/check-proofs/SKILL.md
 ```
 
 When adding a new skill, create it in `skills/<name>/SKILL.md` and symlink it:
