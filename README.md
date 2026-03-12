@@ -19,6 +19,14 @@ These skills form a pipeline. Run them in order on any paper.
 | `/summarize-econometrics-paper` | 4 parallel sub-agents extract overview, results, examples, and literature context → `SUMMARY.md` |
 | `/check-proofs` | Parallel sub-agents verify each proof step-by-step, a second round checks implicit steps → `PROOF-CHECK.md` |
 
+### Cross-model verification
+
+| Skill | What it does |
+|---|---|
+| `/second-opinion` | Independent review of Claude's work via [OpenAI Codex](https://github.com/openai/codex), with steelmanning sub-agents to counter creator bias |
+
+Use after any skill to verify its output: `/second-opinion check my proof verification of Teicher 1963`
+
 ### Meetings
 
 | Skill | What it does |
@@ -43,6 +51,10 @@ These skills form a pipeline. Run them in order on any paper.
 - **Python 3.10+** and [uv](https://docs.astral.sh/uv/)
 - **Pandoc** — for LaTeX conversion (`brew install pandoc`)
 - **Poppler** — for PDF figure conversion (`brew install poppler`, provides `pdftoppm`)
+
+### Cross-model verification
+
+- **OpenAI Codex CLI** — `codex` must be installed and authenticated. See the [Codex CLI repo](https://github.com/openai/codex) for setup.
 
 ### Zoom transcription
 
@@ -86,6 +98,7 @@ Inside any project with Claude Code:
 /convert-tex-paper 2301.00001
 /summarize-econometrics-paper references/Smith2024/
 /check-proofs references/Smith2024/
+/second-opinion check my summary of Smith 2024
 /zoom-summary
 ```
 
