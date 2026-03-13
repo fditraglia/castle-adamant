@@ -23,10 +23,11 @@ Tell the user the conversion is running — it takes a few minutes per paper (lo
 ## Step 2: Clean up with a sub-agent
 
 After conversion, launch a sub-agent to clean up the markdown. The sub-agent should:
-- Read the converted `.md` file
-- Read the **original PDF** (using the Read tool with the `pages` parameter) to verify fixes against the source
+- Read the converted `.md` file in full
+- Scan for problems (garbled text, broken math, image artifacts, page-boundary breaks)
+- Only consult the **original PDF** (using the Read tool with the `pages` parameter) for pages where something actually looks suspicious
 
-The sub-agent works through each page of the markdown, consulting the corresponding PDF page when anything looks wrong. This is essential for older/scanned papers where OCR garbles symbols.
+Do NOT read through the PDF page-by-page. Most modern papers with embedded text convert cleanly and need minimal fixes. The PDF is a fallback for verifying specific passages, not a page-by-page comparison tool.
 
 ### 2a. Heal page-boundary paragraph breaks
 
