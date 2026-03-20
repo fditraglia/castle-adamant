@@ -20,6 +20,8 @@ convert-paper <PDF_PATH> -o <OUTPUT_DIR>
 
 Tell the user the conversion is running — it takes a few minutes per paper (longer on first run when Marker's models are downloaded).
 
+**If Marker crashes with an MPS/PyTorch error** (e.g., surya layout model hitting an out-of-bounds error on Apple Silicon GPU): this is a sporadic issue, not a problem with the PDF. Wait a moment and retry. Do NOT fall back to reading the PDF directly — a retry almost always succeeds.
+
 ## Step 2: Clean up with a sub-agent
 
 After conversion, launch a sub-agent to clean up the markdown. The sub-agent should:
