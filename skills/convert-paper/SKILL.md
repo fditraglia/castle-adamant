@@ -45,7 +45,7 @@ Compare the markdown against the PDF to find and fix:
 - **Mangled Greek letters and symbols**: e.g., `a` for α, `,uG` for μ_G, `E` for ∈
 - **OCR line-break artifacts**: e.g., `dis tributions` for `distributions`, `one-dimen sional` for `one-dimensional`
 - **Truncated text**: words or expressions cut off (e.g., `p(0 .` for `p (0 < p < 1)`)
-- **Wrong footnote markers**: e.g., apostrophe `'` for superscript `<sup>1</sup>`, `normal2` for `normal<sup>2</sup>`
+- **Wrong footnote markers**: e.g., apostrophe `'` for superscript, `normal2` for `normal²`
 - **Plain-text math that should be LaTeX**: subscripts, superscripts, Greek letters in mathematical context
 
 **When the OCR is too garbled to reconstruct confidently**, even after consulting the PDF, mark the passage with `<!-- [OCR degraded — verify against original, p.N] -->`.
