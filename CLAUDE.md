@@ -17,6 +17,7 @@ Paper-writing tools for Claude Code.
 - `summarize-theory-paper` — 4 parallel sub-agents (overview, model, results/intuition, context) synthesized into `SUMMARY.md` (economic theory papers)
 - `check-proofs` — parallel sub-agents verify each proof, second round checks implicit steps, synthesized into `PROOF-CHECK.md`
 - `zoom-summary` — transcribe Zoom recording with local whisper.cpp, flag off-topic tangents, summarize into meeting notes
+- `synthesize-papers` — 4 parallel sub-agents (themes, methods, disagreements, genealogy) synthesize multiple `SUMMARY.md` files into `SYNTHESIS.md`
 - `second-opinion` — independent review of Claude's work via OpenAI Codex, with steelmanning sub-agents to counter creator bias
 
 ## Adding a new skill
