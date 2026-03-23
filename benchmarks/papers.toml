@@ -1,0 +1,26 @@
+# Test corpus for PDF-to-markdown benchmark
+# Each paper must have downloadable LaTeX source on arXiv
+
+[[papers]]
+id = "1608.00060"
+description = "Math-heavy econometrics: theorems, proofs, dense inline math"
+title = "Double/Debiased Machine Learning for Treatment and Causal Parameters"
+authors = "Chernozhukov, Chetverikov, Demirer, Duflo, Hansen, Newey, Robins"
+
+[[papers]]
+id = "2402.05639"
+description = "Dense theory with complex notation: operators, convergence proofs"
+title = "Nonparametric Instrumental Variable Regression through Stochastic Approximate Gradients"
+authors = "Fonseca, Peixoto, Saporito"
+
+[[papers]]
+id = "2403.14385"
+description = "Applied/empirical: method evaluation with simulation tables and figures"
+title = "Estimating Causal Effects with Double Machine Learning -- A Method Evaluation"
+authors = "Fuhr, Berens, Papies"
+
+[[papers]]
+id = "1610.01271"
+description = "Theory + applied: random forests for causal inference, mix of math and empirics"
+title = "Generalized Random Forests"
+authors = "Athey, Tibshirani, Wager"

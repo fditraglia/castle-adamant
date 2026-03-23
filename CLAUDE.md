@@ -20,6 +20,15 @@ Paper-writing tools for Claude Code.
 - `synthesize-papers` — 4 parallel sub-agents (themes, methods, disagreements, genealogy) synthesize multiple `SUMMARY.md` files into `SYNTHESIS.md`
 - `second-opinion` — independent review of Claude's work via OpenAI Codex, with steelmanning sub-agents to counter creator bias
 
+## PDF Conversion Backends
+
+- **Marker** (default) — installed as a project dependency. Uses surya for OCR (CPU-only on Mac, MPS doesn't help). Good on modern PDFs with embedded text; struggles with old scanned papers and fraktur symbols.
+- **MinerU** (alternative) — installed separately via `uv tool install "mineru[all]"`. Uses MLX on Apple Silicon for GPU acceleration. Better on equations, old papers, and OCR-heavy content. Outputs HTML tables (not markdown) and fragments multi-panel figures. See `benchmarks/README.md` for detailed comparison.
+
+## Benchmarks
+
+`benchmarks/` contains a test harness for comparing PDF converters. See `benchmarks/README.md` for setup, usage, and findings.
+
 ## Adding a new skill
 
 1. Create `skills/<name>/SKILL.md`
