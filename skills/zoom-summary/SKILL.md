@@ -4,7 +4,7 @@ description: Transcribe a Zoom recording with local whisper.cpp, flag off-topic 
 
 # Zoom Meeting Summary
 
-*v1.0 — Transcribe a Zoom recording and summarize it into meeting notes*
+*v1.1 — Transcribe a Zoom recording and summarize it into meeting notes*
 
 Transcribes a Zoom meeting recording using local whisper.cpp, then summarizes the transcript into structured meeting notes with key discussion points, decisions, action items, and open questions.
 
@@ -102,16 +102,28 @@ If no tangents are detected, proceed directly to Step 5.
 
 ### Step 5: Summarize
 
-Read the transcript (skipping any line ranges excluded in Step 4) and produce a structured meeting summary containing:
+**This step MUST be dispatched to a sub-agent** to prevent contamination from the main conversation's context. The main conversation may contain prior analysis of the same topics discussed in the meeting — if the summarizer can see that analysis, it will echo it back rather than independently capturing what was actually said.
 
-1. **Key discussion points** — the main topics and ideas discussed
-2. **Decisions made** — anything that was agreed upon
-3. **Action items / next steps** — concrete tasks arising from the meeting
-4. **Open questions** — unresolved issues raised during the meeting
+Launch an Agent (subagent_type: "general-purpose") with a prompt that includes:
 
-Use your understanding of the current project's context (read CLAUDE.md if available) to make the summary precise and domain-appropriate. Keep the tone concise and factual.
+1. The full transcript text (with any excluded line ranges removed)
+2. The contents of CLAUDE.md (if it exists in the current project), for domain context only
+3. The following summarization instructions:
 
-**Important**: The transcript does not identify speakers. Do NOT guess or attribute statements to specific people in the discussion points. For action items, use placeholder names like "TBD" and ask the user to assign them during review.
+> Produce a structured meeting summary containing:
+>
+> 1. **Key discussion points** — the main topics and ideas discussed
+> 2. **Decisions made** — anything that was agreed upon
+> 3. **Action items / next steps** — concrete tasks arising from the meeting
+> 4. **Open questions** — unresolved issues raised during the meeting
+>
+> Keep the tone concise and factual. Use CLAUDE.md context only to make terminology precise and domain-appropriate — do NOT introduce information from outside the transcript.
+>
+> **Important**: The transcript does not identify speakers. Do NOT guess or attribute statements to specific people in the discussion points. For action items, use placeholder names like "TBD" and ask the user to assign them during review.
+>
+> Return ONLY the summary content (no preamble). Use markdown formatting.
+
+The sub-agent's output is the summary text. Use it directly in Step 6.
 
 ### Step 6: Append to meeting notes
 
