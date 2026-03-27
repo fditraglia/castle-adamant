@@ -75,6 +75,14 @@ You are extracting [ASPECT] from an econometrics/statistics paper.
 
 Read the full paper at: [PATH]
 
+CRITICAL: Summarize ONLY what the paper itself says. Do not reference or
+connect to the current project, the user's own research, referee debates,
+or any context from CLAUDE.md. Do not add sections beyond those listed in
+your instructions. Do not invent terminology the paper does not use. Do not
+attribute claims, methods, or concepts to the paper unless they actually
+appear in it. If you are unsure whether the paper discusses something,
+re-read the relevant section — do not guess.
+
 [SPECIFIC INSTRUCTIONS FROM ABOVE]
 
 Return a structured report with (p.N) page references throughout.
@@ -86,6 +94,8 @@ Do not write any files — just return your report as text.
 After all four agents return, read their reports and write `SUMMARY.md`.
 
 ### Synthesis rules
+
+0. **No project contamination.** The summary must reflect only what the paper says. Do not reference the user's project, CLAUDE.md context, referee debates, or any external framing. Do not add sections beyond those in the output format below. Do not invent terminology or attribute claims the paper does not make. If a sub-agent report contains material that connects the paper to the current project or introduces terms/claims not in the paper, discard that material.
 
 1. **Write an overview paragraph** that captures the gist — what the paper does and why it matters. Plain language, no math.
 
