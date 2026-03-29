@@ -20,6 +20,19 @@ Paper-writing tools for Claude Code.
 - `synthesize-papers` — 4 parallel sub-agents (themes, methods, disagreements, genealogy) synthesize multiple `SUMMARY.md` files into `SYNTHESIS.md`
 - `second-opinion` — independent review of Claude's work via OpenAI Codex, with steelmanning sub-agents to counter creator bias
 
+## Design Principle: Ground Truth Verification
+
+Agents fabricate specific attributions — page references, numbers, quotes, worked examples — even when instructed not to. Prompt-level guardrails ("do not invent") reduce but do not eliminate this. The convert-paper pipeline gives us a superpower: the full text as a greppable `.md` file with `<!-- p.N -->` page markers.
+
+**Every specific attribution must be verified with deterministic tools (Grep/Read), never by another agent.** An agent checking another agent's work has the same hallucination tendency. Only text search is reliable. Note: grep itself can fail on long lines or unusual formatting — if a grep returns no match, use Read on the claimed page area before concluding the claim is fabricated. The verification protocol is grep first, Read to confirm, remove only if both fail.
+
+This applies to all skills that produce output containing specific claims about papers:
+- The summarize skills have a mandatory verification step (Step 3) that greps every page reference, number, and named result against the source `.md` before finalizing.
+- Any new skill that attributes specific content to a paper must include the same kind of deterministic verification pass.
+- When working with papers interactively (outside skills), verify specific attributions with Grep/Read before presenting them to the user.
+
+The name of this repo is Castle Adamant. The point is to make research solid as a rock. An unverified attribution is a crack in the wall.
+
 ## Known Limitation: Project Context Leaks into Sub-agents
 
 Sub-agents launched via the Agent tool inherit the calling project's CLAUDE.md. For summarization skills, this means sub-agents see whatever project-specific context is in CLAUDE.md — referee debates, terminology, research goals — and may "helpfully" connect the paper being summarized to that context, fabricating claims or inventing terminology. The summarize skills have prompt-level guardrails against this, but there is currently no way to launch an agent without project context. Be mindful of what goes into CLAUDE.md in projects that use these skills: research-specific details (e.g., "we're arguing X with referee 2") are the primary contamination vector. If contamination reappears, strengthen the guardrails in the sub-agent prompt template and synthesis rules in the affected SKILL.md files.

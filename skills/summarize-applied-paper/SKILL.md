@@ -178,10 +178,106 @@ How Claude decides which pages to read when it needs more detail.]
 - ...
 ```
 
-## Step 3: Report
+## Step 3: Verify attributions against the source
+
+Before reporting to the user, verify every specific attribution in the draft `SUMMARY.md` against the source `.md` file. **Use Grep and Read directly — do NOT delegate this to a sub-agent.** Agents have the same hallucination tendency that created the errors you are checking for. Deterministic text search is the only reliable check.
+
+For each of the following in the draft summary:
+
+1. **Page references `(p.N)`**: Grep the source for `<!-- p.N -->` and Read the surrounding content (~30 lines after the marker). Verify that the claimed material actually appears near that page marker. If the content is on a different page, fix the reference. If it doesn't appear at all, remove the claim.
+
+2. **Specific numbers** (coefficients, sample sizes, percentages, dollar amounts, test statistics): Grep the source for each number. If a grep returns no match, **try Read on the claimed page area before concluding it's fabricated** — grep can miss matches in long lines or due to formatting differences. If the number doesn't appear anywhere in the source and isn't a straightforward derivation from numbers that do appear, remove it.
+
+3. **Named equations, theorems, or propositions**: Grep for the name or number. Verify the stated content matches.
+
+4. **Quoted or closely paraphrased passages**: Grep for distinctive phrases (3+ consecutive words). If no match, Read the claimed page area — grep may miss matches due to line length or whitespace. If the passage can't be found, rewrite based on what the source actually says.
+
+**Strip anything that fails verification.** A shorter, accurate summary is worth more than a longer one with fabricated details. If stripping a claim leaves a gap, note the gap honestly rather than filling it with unverified material.
+
+Update the `SUMMARY.md` file with all corrections before proceeding.
+
+## Step 4: Adversarial verification
+
+Launch a single sub-agent using the Agent tool. This agent's sole purpose is to find errors in the draft `SUMMARY.md` by checking every claim against the source. It is a skeptical reviewer, not a copyeditor.
+
+The agent receives the paths to both files and the following prompt:
+
+```
+You are an adversarial fact-checker for an academic paper summary. Your job
+is to find claims in the summary that misrepresent what the paper actually
+says. You are looking for errors, not confirming the summary is correct.
+
+Summary (post-verification draft): [PATH TO SUMMARY.md]
+Source paper: [PATH TO SOURCE .md]
+
+Read both files in full.
+
+PHASE 1 — CLAIM EXTRACTION. Before checking anything, extract every
+substantive claim from the summary into a numbered list. A "substantive
+claim" is any factual assertion, causal claim, characterization of results,
+or statement about what the paper does or does not address. For each claim,
+record:
+  - Claim number
+  - Exact quote from the summary
+  - What it asserts (one sentence)
+  - Claimed source location, if any (e.g., "(p.5)")
+
+Do not skip claims that "look fine." Extract exhaustively. This list is your
+audit trail.
+
+PHASE 2 — VERIFICATION. Work through the numbered list one by one. For each
+claim:
+
+1. Grep the source .md for the key terms in the claim.
+2. Read the matching passage in context (~30 lines around the match).
+3. Judge whether the summary accurately represents the source.
+
+Evaluate each claim using one of these verdicts:
+- ACCURATE: the summary faithfully represents the source
+- OVERSTATED: the summary makes a stronger claim than the paper supports
+  (e.g., "demonstrates" vs. "finds suggestive evidence")
+- UNDERSTATED: the summary downplays a finding the paper emphasizes
+- MISCHARACTERIZED: the summary describes the finding incorrectly
+- HEDGING DROPPED: the paper qualifies or hedges a claim that the summary
+  presents as unqualified
+- UNSUPPORTED: the claim cannot be found in the source paper
+
+For every non-ACCURATE verdict, you MUST provide:
+- The exact quote from the summary
+- The exact quote from the source paper (or note that no matching passage
+  was found)
+- A brief explanation of the discrepancy
+
+Pay special attention to:
+- Causal language: does the summary say "X causes Y" when the paper says
+  "X is associated with Y" or "X is correlated with Y"?
+- Effect sizes: are magnitudes reported correctly? Are they attributed to
+  the right specification?
+- Identification claims: does the summary accurately describe what variation
+  is exploited and what assumptions are required?
+- Robustness characterizations: does the summary say "results are robust"
+  when the paper shows they weaken in some specifications?
+- Policy implications: does the summary go beyond what the paper claims?
+
+Report ONLY discrepancies. Do not list claims that check out — keep the
+report focused and actionable. If everything checks out, say so in one
+sentence.
+
+Do not rewrite the summary. Do not write any files. Just return your report.
+```
+
+After the agent returns, read its report. For each discrepancy it found:
+1. Verify the discrepancy is real by checking the quoted passages yourself with Grep/Read
+2. If confirmed, fix the `SUMMARY.md`
+3. If the adversarial agent itself appears to be wrong (e.g., it misread the source), disregard that finding
+
+Note in the final report to the user what the adversarial check caught, if anything.
+
+## Step 5: Report
 
 Tell the user:
 - The summary has been written to `SUMMARY.md`
 - A brief note on what sections were included/omitted and why
+- What the adversarial verification found and what was corrected (if anything)
 - Any areas where the sub-agents flagged uncertainty (e.g., unclear identification, missing details)
 - Invite the user to review and iterate
