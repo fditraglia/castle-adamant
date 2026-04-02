@@ -6,19 +6,31 @@ description: Convert an academic PDF to annotated markdown with page markers, th
 
 Convert an academic PDF to clean, searchable markdown with page markers.
 
-## Step 1: Convert with Marker
+## Step 1: Convert PDF to markdown
 
 Run the `convert-paper` CLI tool (installed via `uv tool install` from castle-adamant). The PDF can be anywhere on the machine — use the full path.
 
 ```bash
 convert-paper <PDF_PATH> -o <OUTPUT_DIR>
+convert-paper <PDF_PATH> -o <OUTPUT_DIR> --backend mineru
 ```
+
+### Backend choice
+
+Two backends are available:
+
+- **marker** (default) — good on modern PDFs with embedded text. Produces `<!-- p.N -->` page markers. Slower (CPU-only on Mac).
+- **mineru** — better on equations, OCR-heavy content, and old scanned papers. Faster on Apple Silicon (uses GPU via MLX). Does not produce page markers. Installed separately: `uv tool install "mineru[all]"`.
+
+Use `--backend mineru` when the paper is old, scanned, or math-heavy. Use the default for modern papers.
+
+### Output
 
 - If the user specifies an output directory, use it.
 - If not, default to `references/` in the current project.
 - The tool creates a subdirectory named after the PDF (e.g., `references/Smith2024/Smith2024.md`).
 
-Tell the user the conversion is running — it takes a few minutes per paper (longer on first run when Marker's models are downloaded).
+Tell the user the conversion is running — it takes a few minutes per paper (longer on first run when models are downloaded).
 
 **If Marker crashes with an MPS/PyTorch error** (e.g., surya layout model hitting an out-of-bounds error on Apple Silicon GPU): this is a sporadic issue, not a problem with the PDF. Wait a moment and retry. Do NOT fall back to reading the PDF directly — a retry almost always succeeds.
 

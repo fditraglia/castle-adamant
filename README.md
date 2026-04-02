@@ -14,7 +14,7 @@ These skills form a pipeline. Run them in order on any paper.
 
 | Skill | What it does |
 |---|---|
-| `/convert-paper` | PDF → markdown with `<!-- p.N -->` page markers (uses [marker-pdf](https://github.com/VikParuchuri/marker)), then an LLM cleanup pass |
+| `/convert-paper` | PDF → markdown (uses [marker-pdf](https://github.com/VikParuchuri/marker) or [MinerU](https://github.com/opendatalab/MinerU) via `--backend`), then an LLM cleanup pass |
 | `/convert-tex-paper` | LaTeX or arXiv ID → markdown via Pandoc. Resolves citations from `.bib` or `.bbl` files |
 | `/summarize-paper` | Classifies paper type (econometrics, applied, theory) and dispatches to the right summarizer |
 | `/summarize-econometrics-paper` | 4 parallel sub-agents extract overview, results, examples, and literature context → `SUMMARY.md` (theory/methods papers) |
@@ -54,6 +54,7 @@ Use after any skill to verify its output: `/second-opinion check my proof verifi
 - **Python 3.10+** and [uv](https://docs.astral.sh/uv/)
 - **Pandoc** — for LaTeX conversion (`brew install pandoc`)
 - **Poppler** — for PDF figure conversion (`brew install poppler`, provides `pdftoppm`)
+- **MinerU** (optional) — alternative PDF converter, better on old/scanned papers and equations. Install separately: `uv tool install "mineru[all]"`. Uses GPU on Apple Silicon via MLX.
 
 ### Cross-model verification
 
@@ -98,6 +99,7 @@ Inside any project with Claude Code:
 
 ```
 /convert-paper ~/Downloads/Smith2024.pdf
+/convert-paper ~/Downloads/OldScan1963.pdf --backend mineru
 /convert-tex-paper 2301.00001
 /summarize-paper references/Smith2024/
 /check-proofs references/Smith2024/
