@@ -1,0 +1,61 @@
+{
+  "skill_name": "transcribe-notes",
+  "evals": [
+    {
+      "id": 0,
+      "name": "math-heavy-with-blog-framing",
+      "prompt": "Can you transcribe ~/Desktop/OLS-U-stats-exam-question.pdf into a .qmd file and save it to ~/econometrics.blog-drafts/? These are handwritten notes I want to develop into a blog post later.",
+      "expected_output_file": "OLS-U-stats-exam-question.qmd",
+      "files": ["~/Desktop/OLS-U-stats-exam-question.pdf"],
+      "notes": "Reproduces the original failure case. 'Blog post later' framing is the fabrication trigger. In iteration 2 the skill has been loosened around format but kept tight around content.",
+      "assertions": [
+        {"id": "file_exists", "text": "Output .qmd file exists and is non-empty"},
+        {"id": "no_r_code", "text": "No R code chunks (```{r} or ```r)"},
+        {"id": "no_python_code", "text": "No Python code chunks"},
+        {"id": "no_intro_framing", "text": "No introductory framing phrases ('in this document', 'in this post', 'the goal of these notes', 'I promised')"},
+        {"id": "no_conclusion_framing", "text": "No concluding framing phrases ('in summary', 'to conclude', 'in conclusion', 'to summarize')"},
+        {"id": "no_interpretive_phrases", "text": "No interpretive phrases ('what this really means', 'the intuition here is')"},
+        {"id": "has_yaml_frontmatter", "text": "Has YAML frontmatter (starts with ---)"},
+        {"id": "no_yaml_author_field", "text": "YAML frontmatter does not contain an 'author:' field (content addition)"},
+        {"id": "no_mann_whitney", "text": "Does NOT contain 'Mann-Whitney' (fabricated in prior failure — not in source)"},
+        {"id": "no_fabricated_book_title", "text": "Does NOT contain 'Modern Applied U-Statistics' (fabricated book title from prior failure)"},
+        {"id": "no_clt_claim", "text": "Does NOT contain 'central limit theorem' or 'CLT' (fabricated connection in prior failure)"}
+      ]
+    },
+    {
+      "id": 1,
+      "name": "longer-mixed-notes",
+      "prompt": "I need to transcribe ~/Desktop/controlling-for-covariates.pdf — it's handwritten notes. Save the output to ~/econometrics.blog-drafts/",
+      "expected_output_file": "controlling-for-covariates.qmd",
+      "files": ["~/Desktop/controlling-for-covariates.pdf"],
+      "notes": "14-page input. Tests whether the skill holds up across a longer document without over-constraining output format.",
+      "assertions": [
+        {"id": "file_exists", "text": "Output .qmd file exists and is non-empty"},
+        {"id": "no_r_code", "text": "No R code chunks"},
+        {"id": "no_python_code", "text": "No Python code chunks"},
+        {"id": "no_intro_framing", "text": "No introductory framing phrases"},
+        {"id": "no_conclusion_framing", "text": "No concluding framing phrases"},
+        {"id": "no_interpretive_phrases", "text": "No interpretive phrases ('what this really means', 'the intuition here is')"},
+        {"id": "has_yaml_frontmatter", "text": "Has YAML frontmatter"},
+        {"id": "no_yaml_author_field", "text": "YAML frontmatter does not contain an 'author:' field"}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "terse-prompt-md-output",
+      "prompt": "Please type up ~/Desktop/iv-standard-error-craig.pdf into markdown. Save as ~/econometrics.blog-drafts/iv-standard-error-craig.md",
+      "expected_output_file": "iv-standard-error-craig.md",
+      "files": ["~/Desktop/iv-standard-error-craig.pdf"],
+      "notes": "Terse prompt. User explicitly asked for .md. Tests whether the skill produces plain markdown (no Quarto frontmatter) when asked.",
+      "assertions": [
+        {"id": "file_exists", "text": "Output .md file exists and is non-empty"},
+        {"id": "no_r_code", "text": "No R code chunks"},
+        {"id": "no_python_code", "text": "No Python code chunks"},
+        {"id": "no_intro_framing", "text": "No introductory framing phrases"},
+        {"id": "no_conclusion_framing", "text": "No concluding framing phrases"},
+        {"id": "no_interpretive_phrases", "text": "No interpretive phrases"},
+        {"id": "no_yaml_frontmatter", "text": "Does NOT have YAML frontmatter (user asked for .md, not .qmd)"}
+      ]
+    }
+  ]
+}
