@@ -38,14 +38,15 @@ Items are tagged:
 
 **[anti-pattern]** The default dark-blue-bar beamer template with a sidebar listing section titles. Francis's `bad-example` weaponizes this: the sidebar shows junk section titles like "This is a really long section title," "Is this even necessary?"
 
-**[evidence] Standard preamble elements:**
+**[evidence] Standard preamble elements** (from `slides.sty` + talk preambles):
 ```latex
-\documentclass[aspectratio=169]{beamer}  % widescreen since ~2022
+\documentclass[aspectratio=169]{beamer}  % widescreen since ~2022 (not in slides.sty)
 \usepackage{setspace}
-\linespread{1.3}                         % more generous line spacing
+\linespread{1.3}
+\usepackage{lmodern}                     % Latin Modern — same typeface family as beamer default (Computer Modern), but scalable/T1-encoded
 \usepackage{appendixnumberbeamer}        % appendix doesn't count toward total
 \setbeamertemplate{navigation symbols}{} % hide nav symbols
-\setbeamertemplate{footline}{...frame N / total}  % simple page counter
+\setbeamertemplate{footline}{...}        % custom; exact content varies by project
 ```
 
 **[evidence]** Note toggling built in: `\setbeameroption{show notes}` / `show only notes` / `hide notes` — commented/uncommented per build.
@@ -64,7 +65,7 @@ Items are tagged:
 
 **[evidence]** Uses `[short title]` in `\title[...]{...}` for the LaTeX metadata, but his template doesn't *display* it anywhere visible (no sidebar, no header).
 
-**[pattern]** In the 2022 Oxford talk and 2018 Penn talk, the title slide includes an affiliation disclaimer (e.g., "The views expressed... do not necessarily reflect the position of the Federal Reserve Bank of Chicago") as small italic text below the main title block.
+**[seen in 2022 Oxford talk only]** The title slide includes an affiliation disclaimer ("The views expressed... do not necessarily reflect the position of the Federal Reserve Bank of Chicago") as small text below the main title block. Fed-affiliated co-author context; not verified as a general pattern.
 
 ---
 
@@ -87,10 +88,9 @@ Examples:
 
 **[evidence]** **No outline slide** in any of the four talks. This is distinctive — Bellemare/Ruhl insist on one. Goes straight from "This Paper" into content.
 
-**[evidence]** **No separate literature-review slide** in any talk. Literature is woven in via:
+**[evidence]** **No separate literature-review slide** in any talk. Literature appears via:
 - `\framesubtitle{Author (Year; Journal)}` under example-slide titles
 - Parenthetical citations in alertblocks when naming prior results
-- `Antecedents` content integrated into the "Contributions" block (framing own work *against* them)
 
 **[confirmed]** The 2026 EUI talk opens with a `My Research Interests` slide (bio + QR code). This is **context-specific**, not a pattern: Francis was visiting EUI for a stint and wanted to introduce himself to the department more broadly. He does *not* do this in most talks.
 
@@ -123,7 +123,7 @@ Examples:
 
 ## 5. Slide body design
 
-**[evidence]** Heavy, structured use of `\begin{block}{...}` and `\begin{alertblock}{...}` for every concept. Almost every slide has 1-4 blocks. Blocks give the slide visual architecture; within blocks, 1-2 short lines of text plus math.
+**[evidence]** Heavy, structured use of `\begin{block}{...}` and `\begin{alertblock}{...}` for every concept. Blocks give the slide visual architecture.
 
 **[evidence]** Math lives prominently on slides — equations, mixture representations, derivations. Francis does NOT minimize math (contra Cochrane / Meager / Bellemare's suggestion that math is for papers). For an econometrics talk, the math IS the content.
 
@@ -132,28 +132,25 @@ Examples:
 - `\textcolor{blue}{...}` and `\textcolor{red}{...}` for "good stuff / bad stuff" pairing (e.g., EUI: "On this slide: 'bad stuff' in red and 'good stuff' in blue")
 - Custom colors for co-author work (2022 talk: `camilo-green`, `camilo-purple`, `camilo-orange`)
 
-**[evidence]** Columns (`\begin{columns}`) used regularly for text-left / figure-right layouts.
+**[evidence]** Columns (`\begin{columns}`) used in the 2022 talk for text-left / figure-right layouts. Not verified as universal.
 
-**[evidence]** `\begin{description}` with term/definition pairs for notation tables.
-
-**[anti-pattern]** Lorem-ipsum-style walls of text — mocked in bad-example. Francis's actual slides have very little prose per block.
+**[anti-pattern]** Lorem-ipsum-style walls of text — mocked in bad-example.
 
 ---
 
 ## 6. Hidden presenter notes — his defining tool
 
-**[evidence]** Francis uses `\note[item]{...}` **extensively**. Many slides have 5-10 note items. The notes are:
+**[evidence]** Francis uses `\note[item]{...}` extensively; many slides have multiple note items. The notes are:
 - Conversational, in first person ("Today pose simple question…")
 - Full sentences that would read like a transcript
-- Include stage directions ("[Explain examples]", "[Skip if Necessary]", "[30 minutes remaining]")
-- Include time cues at key transitions ("[Approx 10 minutes left]", "[Switch gears]")
-- Sometimes include self-reminders ("\alert{Comment on the regularity conditions needed!}", "\alert{Breeze over this slide if necessary}")
+- Sometimes include stage directions and time cues (verified in 2011 JM talk: "[Approx 10 minutes left]", "[Skip if Necessary]", "[30 minutes remaining]"). Not verified as universal across his talks.
+- Sometimes include self-reminders (verified in 2011 JM: "\alert{Comment on the regularity conditions needed!}", "\alert{Breeze over this slide if necessary}")
 
 **[evidence]** Rendering options: he builds both versions — with notes for rehearsal/seminar, without notes for handouts or distribution. The `\setbeameroption{hide notes}` line is toggled per build.
 
-**[pattern]** Time-management is **embedded in the notes**, not external. A cue like "[Approx 10 minutes left]" means if he's running behind at that slide, he knows to cut ahead.
+**[seen in 2011 JM talk]** Time-management cues embedded in the notes ("[Approx 10 minutes left]") — a way to know where to cut if running behind. Not verified in later talks.
 
-**[inference]** Francis values having a running script as insurance — "There is almost nothing on this slide, but there are hidden notes to remind me what to say!" (good-example, slide 4). This is part of his way of keeping the visible slide sparse without forgetting content.
+**[confirmed by Francis]** Writing the running script is **how he prepares for a talk** — it's not a backup or insurance policy. The preparation work is composing the note for each slide; the talk is the performance of that composed material. The visible slide stays sparse because the speaking content lives in the notes, which is where the preparation happens.
 
 ---
 
@@ -164,13 +161,9 @@ Examples:
 - 2018 talk: simulation result tables with coefficients colored.
 - EUI: tables with color coding for Inc/Valid/FMSC rows.
 
-**[evidence]** Significant digits: 2 decimals max in presentation tables.
-
 **[anti-pattern]** 17-significant-digit tables with tiny font crammed with identical numbers — mocked in bad-example.
 
-**[evidence]** `\singlespacing` applied around tables to keep them compact.
-
-**[pattern]** Tables labeled with the *question* they answer, not "Table 2" — the table title is a sentence like "RMSE(Include w) - RMSE(Exclude w)" or "FMSC — Correct Decision Rates (%)".
+**[seen in 2011 JM talk]** `\singlespacing` applied around tables to keep them compact. Table titles written as the question the table answers ("RMSE(Include w) - RMSE(Exclude w)", "FMSC — Correct Decision Rates (%)"). Not verified as a universal practice across his talks.
 
 ---
 
@@ -180,7 +173,7 @@ Examples:
 - **TikZ schematics** drawn from scratch for conceptual figures (e.g., spillover diagram with urns and stick figures in 2022, direct/indirect effects plot with colored lines in 2022, DAG-like notation diagrams).
 - **External plots** (PDF, from R or similar) for simulation/empirical results.
 
-**[evidence]** Colored lines in figures use deliberately chosen colors, often co-author-named (`camilo-orange`, `camilo-purple`).
+**[seen in 2022 talk]** Custom named colors defined for the co-author's presentation palette (`camilo-green`, `camilo-purple`, `camilo-orange`). Not verified across other talks.
 
 **[anti-pattern]** Distorted figures reused from the paper without reformatting for slide aspect ratio — mocked in bad-example with stretched normal-density plots.
 
@@ -199,7 +192,7 @@ Examples:
 
 **[evidence against Ruhl]** Ruhl warns against buttons ("buttons are dangerous"). Francis uses them regularly. Either he tolerates the risks Ruhl flags or hasn't hit them.
 
-**[pattern]** Appendix contains: detailed derivations, alternative proofs, robustness tables, longer intro versions — the "if asked, I have it" layer.
+**[seen in 2018 talk]** Appendix slides labeled `BOUNDS_APPEND`, `IV_APPEND`, `MEQS_APPEND`, `INEQ_APPEND` — containing derivations and additional detail that the main deck links to. Not verified as to exact contents across all talks.
 
 ---
 
@@ -267,7 +260,7 @@ Every jargon term on his slides has a corresponding `\note[item]{}` that defines
 
 The slide shows the term; the speaker explains. Both channels together carry the meaning — neither is expected to do it alone.
 
-**[implication for the skill]** When checking one of Francis's decks (or a student's following the same philosophy): don't flag "undefined term" or "missing context" just because the slide is terse. The correct check pairs the two channels — is there a `\note{}` or rehearsed explanation that unpacks the term? If yes, the slide is doing its job. If no, flag it.
+**[implication for the skill]** When checking one of Francis's decks: don't flag "undefined term" or "missing context" just because the slide is terse. The correct check pairs the two channels — is there a `\note{}` or rehearsed explanation that unpacks the term? If yes, the slide is doing its job. If no, flag it.
 
 ---
 
@@ -287,15 +280,36 @@ Consolidated list of anti-patterns he flags:
 
 ---
 
+## 12.5. "Every talk is a job market talk"
+
+**[confirmed by Francis]** A core value claim that shapes everything else:
+
+> "Every talk is a job market talk!"
+
+The job market talk is the setting where most academics accept that talk quality determines outcomes — your career depends on five minutes of clarity (echoing Winston: "If you haven't expressed your vision... in five minutes, you've already lost"). Francis extends this stake to every talk: seminars, conferences, brown bags. No "it's just a seminar" escape hatch.
+
+**Implications (for his own talks):**
+- No casual decks. Every talk gets the preparation, structure, and rehearsal a JM talk would.
+- The 3-min/slide pacing rule isn't a rough heuristic — it's a budget a prepared speaker can actually hit.
+
+**[implication for the skill]** The skill should not soften its critique based on venue ("this is just a brown bag, so it's fine that..."). All venues get held to the same standard.
+
+---
+
 ## 13. Specific technical preferences
 
+Verified from `slides.sty` (shared style file used across his projects) and talk preambles:
+
 - **Pacing:** **3 minutes per slide**, always. 60-min seminar → ~20 main slides; 75-min seminar → ~25; 15-min talk → ~5. Strictest position in the corpus (Bellemare is 1/min; Dingel/Ruhl/Gur are ≥2 min; Francis is 3).
-- **Line spacing:** `\linespread{1.3}` (airier than default)
-- **Aspect ratio:** 16:9 (aspectratio=169), since ~2022
-- **Fonts:** default beamer serif in the template; no custom font swap
-- **Colors:** blue for emphasis; red via `\alert{}` for warning/key terms; custom named colors for co-authors' work
-- **Emphasis:** `\emph{}`, `\alert{}`, blocks, alertblocks — not bold
-- **Math mode:** `\mathbbm` for blackboard-bold, custom macros for expectations/probability
+- **Line spacing:** `\linespread{1.3}` (set in `slides.sty` and in good-example preamble)
+- **Font:** `\usepackage{lmodern}` — Latin Modern. Same typeface family as Beamer's default (Computer Modern), but scalable and T1-encoded (avoids the pixelation you get from the raw CM defaults). Visually near-identical to default; the difference is rendering quality and symbol coverage.
+- **Aspect ratio:** 16:9 (`aspectratio=169`) in 2022 talk and later
+- **Package stack (from `slides.sty`):** `setspace, amssymb/amsmath/amsthm, centernot, rotating, multirow, graphicx, synttree, verbatim, fancybox, color, tikz, hyperref, mathrsfs, lmodern, subcaption, diagbox, appendixnumberbeamer, bbm, booktabs`
+- **Footer template:** `slides.sty` defines one; exact content varies — 2022 network-iv footer shows `short-author -- short-title -- short-date -- N / total`; binary-regressor footer is simpler (just `N / total`).
+- **Block-math spacing tweak:** `\addtobeamertemplate{block begin}{\setlength\abovedisplayskip{0pt}}{\setlength{\belowdisplayskip}{0pt}}` — tightens display math inside blocks.
+- **Navigation symbols:** hidden (`\setbeamertemplate{navigation symbols}{}`)
+- **Color usage in talks:** `\alert{...}` (red) for emphasis; `\textcolor{blue}{}` / `\textcolor{red}{}` for "good stuff / bad stuff" contrast in derivations (EUI)
+- **Math macros:** `\mathbbm` for blackboard-bold; custom macros for expectations/probability (`\expect`, `\var`, `\p`, etc.) defined in 2011 JM talk preamble
 
 ---
 
@@ -314,20 +328,26 @@ The corpus contains **two camps**, not a single consensus. Much of Francis's pra
 
 These aren't disagreements with "the consensus" — they're positions within an active debate in the corpus.
 
-### 14b. Genuine departures from the whole corpus
+### 14b. Within-corpus positions where Francis takes a side
 
-Where Francis's practice diverges from advice shared across both camps:
+Several items I'd earlier called "departures" turn out to be Francis picking one camp over another inside the corpus, not disagreeing with everyone.
 
-| Issue | Corpus position | Francis |
+| Issue | Francis | Agrees with | Disagrees with |
+|---|---|---|---|
+| Outline slide | Skips it | Gur ("matter of personal taste"), no outline in Shapiro's own deck | Bell ("always have one"), Ruhl uses one |
+| Lit review slide | Never uses one | Coch ("none in a seminar"), Bell ("never, ever"), McK-S ("really, really minimal"), Gur ("skip the lit review slide") | No one strongly requires a lit review slide |
+| Pacing | 3 min/slide | Gur (≥2 min/slide), Ruhl (2-3 min/slide) | Bell (~1/min), McK-S (~1/min) |
+
+### 14c. Narrow departures
+
+| Issue | Francis | Against |
 |---|---|---|
-| Outline slide | Bell: "always"; Ruhl, GP: yes; Gur: taste | None of his four talks has one |
-| Lit review slide | Most: "minimal but separate section"; Coch: "none in a seminar" | Zero in any talk — woven into Contributions + `\framesubtitle` citations |
-| Appendix buttons | Ruhl: "buttons are dangerous" | Uses `\beamergotobutton{more}` liberally |
-| Pacing: 3 min/slide | Bell: ~1 slide/min; McK-S: 1/min; Dingel: ≥2 min/slide; Ruhl: 2–3 min; Gur: ≥2 min | 3 min/slide, always. Strictest position in the corpus. |
+| Appendix buttons | Uses `\beamergotobutton{more}` | Ruhl ("buttons are dangerous") — only advisor to flag this |
 
-**[implication for skill]** When reviewing Francis's own decks or those of students following his philosophy:
-- **14a items are not flags.** Don't ding a slide for lacking an inline definition, or for having equations, or for having a topic-style title on a scaffolding slide.
-- **14b items are conscious choices.** The skill can note the divergence without insisting on the advisor's view.
+**[implication for skill]** When reviewing Francis's own decks:
+- **14a items are not flags** — Winston-camp design choices, not violations.
+- **14b items have advisor support** — skipping an outline or lit review slide shouldn't be flagged as a rule-break.
+- **14c items are narrow preferences** — the skill can mention Ruhl's concern about buttons without insisting.
 
 ---
 
@@ -335,22 +355,14 @@ Where Francis's practice diverges from advice shared across both camps:
 
 Where Francis's practice matches the consensus imperatives:
 
-- Get to the contribution fast (no pointless motivation)
-- Concrete examples anchor the talk
-- Minimal text per slide; blocks contain 1-2 lines max
-- Graphs/tables communicate; prose on slides is terse
-- Appendix strategy for "if asked, I have it"
-- No overselling; willing to admit limitations (notes: "comment on the regularity conditions needed")
-- Practice / preparation: 2011 JM talk has explicit time cues showing pre-rehearsed pacing
-- Different figures for paper vs. talk (Ding)
+- **Get to the contribution fast** — no "clearing the throat" motivation; a concrete example then the `Contributions` alertblock
+- **Concrete examples anchor the talk** — at least one empirical example is introduced in the opening sequence of every talk
+- **Graphs and tables carry the content, not prose** — slides are math/tables/figures plus short block headers
+- **Bad-example mocks what the corpus also mocks** — cite-everything lit review, 17-sig-dig tables, distorted reused figures, lorem-ipsum text walls, running over and rushing — all are targets in his bad-example deck too
+- **Mocking reused paper figures** is his explicit anti-pattern (bad-example, slide 4), which aligns with Dingel's "figures and tables that are optimal for your paper are rarely also optimal for your slides" — but whether Francis actually produces distinct figure versions for his real talks isn't something I verified
 
 ---
 
 ## 16. Open questions worth asking Francis directly
 
 1. **Does he practice talks out loud with people who don't know the work?** (Winston's advice) The time-cue notes suggest yes but confirmation useful.
-2. **Does he treat the job-market talk differently from a seminar talk?** The 2011 JM talk has more explicit section markers (`\section{}`) and a more structured sim-then-theory build; later seminar talks are looser.
-3. **For his students' talks** — how strict is he about rules he himself bends (outline slide, lit review)?
-5. **For his students' talks** — how strict is he about rules he himself bends? (E.g., does he require outline slides from advisees even though he skips them?)
-
-These would sharpen a skill that critiques talks in his voice.
