@@ -1,7 +1,7 @@
 # Plan: convert-tex-paper skill
 
 **Date:** 2026-03-12
-**Status:** BUILDING
+**Status:** Implemented
 
 ## Goal
 

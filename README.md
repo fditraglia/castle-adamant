@@ -1,10 +1,10 @@
 # Castle Adamant
 
-Paper-writing and meeting tools for [Claude Code](https://docs.anthropic.com/en/docs/claude-code).
+Tools for writing academic papers and talks in [Claude Code](https://docs.anthropic.com/en/docs/claude-code).
 
-*Named for Castle Adamant in Gilbert & Sullivan's Princess Ida, the fortified women's university where Lady Blanche, Professor of Abstract Science, lectures on "The Is, the Might Be, and the Must."*
+*(Named for Castle Adamant in Gilbert & Sullivan's [Princess Ida](https://en.wikipedia.org/wiki/Princess_Ida).)*
 
-Skills are slash commands that orchestrate multi-step workflows — converting papers, summarizing them, checking proofs, and transcribing meetings. They run inside Claude Code and use sub-agents for parallelism.
+Skills are slash commands that orchestrate multi-step workflows — converting and summarizing papers, checking proofs, and capturing context from meetings and handwritten notes you'll want to refer back to while writing. They run inside Claude Code and use sub-agents for parallelism.
 
 ## Skills
 
@@ -21,20 +21,29 @@ These skills form a pipeline. Run them in order on any paper.
 | `/summarize-applied-paper` | 4 parallel sub-agents extract overview, research design, results, and context → `SUMMARY.md` (applied papers) |
 | `/summarize-theory-paper` | 4 parallel sub-agents extract overview, model, results with intuition, and context → `SUMMARY.md` (economic theory papers) |
 | `/check-proofs` | Parallel sub-agents verify each proof step-by-step, a second round checks implicit steps → `PROOF-CHECK.md` |
+| `/synthesize-papers` | Synthesize multiple paper summaries into a comparative literature review (optionally focused on a specific question) → `SYNTHESIS.md` |
 
-### Cross-model verification
+### Independent perspectives
 
 | Skill | What it does |
 |---|---|
 | `/second-opinion` | Independent review of Claude's work via [OpenAI Codex](https://github.com/openai/codex), with steelmanning sub-agents to counter creator bias |
+| `/fresh-eyes` | Step back from a stuck problem — extract what you've learned, surface hidden assumptions, and get a fresh perspective from clean-context sub-agents |
 
 Use after any skill to verify its output: `/second-opinion check my proof verification of Teicher 1963`
 
-### Meetings
+### Meetings & notes
+
+For capturing context — meetings and handwritten notes — to refer back to (or have Claude refer back to) while writing.
 
 | Skill | What it does |
 |---|---|
 | `/zoom-summary` | Transcribe a Zoom recording with local [whisper.cpp](https://github.com/ggerganov/whisper.cpp), flag off-topic tangents, summarize into meeting notes |
+| `/transcribe-notes` | Faithfully transcribe handwritten note PDFs (e.g. GoodNotes) into markdown or Quarto, without embellishing the author's material |
+
+### In progress
+
+- `improve-slides` — academic-talks corpus (synthesis of advice + author's own views) collected as substrate for a future skill that critiques slide decks. See `skills/improve-slides/`.
 
 ### Planned
 

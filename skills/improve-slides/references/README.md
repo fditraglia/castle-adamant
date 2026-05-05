@@ -32,13 +32,6 @@ Each `.md` file has YAML frontmatter with title, author, source URL, date fetche
 | `zwick_a_graph_is_worth_1000_citations.md` | Eric Zwick | slides | Graph design for impact |
 | `goldsmith_pinkham_beamer_tips.md` | Paul Goldsmith-Pinkham | slides | Technical Beamer craftsmanship |
 
-## Sources considered but skipped
-
-- Schwabish's *Economist's Guide to Visualizing Data* (JEP 2014) — paywalled
-- Tufte, *The Visual Display of Quantitative Information* — book, not fetchable
-- Writing-specific, coding, and job-market links from Dingel — out of scope
-- Pinker's *Why Academics Stink at Writing* — out of scope (writing, not slides)
-
 ## Extraction methods
 
 All sources are verbatim. The `extraction` field in each file's frontmatter indicates the method:

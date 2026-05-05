@@ -1,7 +1,7 @@
 # Initial Design — castle-adamant
 
 **Date:** 2026-03-11
-**Status:** DRAFT
+**Status:** Implemented
 
 ## Design Principles
 
