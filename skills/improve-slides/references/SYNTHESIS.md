@@ -1,3 +1,13 @@
+---
+title: "Synthesis of advice on academic talks"
+author: "Claude (synthesis of the references in this folder)"
+note: |
+  This is an LLM-generated synthesis of the 18 source documents in this folder.
+  Any characterization of a specific author's position should be checked against
+  the original source — see the corresponding `.md` file (frontmatter has the
+  source URL and extraction method) for the verbatim text.
+---
+
 # Synthesis of advice on academic talks
 
 A cross-cut of the 18 references in this folder, organized by topic. Each item is tagged:
