@@ -4,7 +4,7 @@
 
 Sub-agents fabricate specific attributions — page references, numbers, quoted passages, worked examples — even when explicitly instructed not to. Prompt-level guardrails ("do not invent terminology," "do not attribute claims unless they appear") reduce but do not eliminate fabrication.
 
-This was discovered in a real incident (2026-03-28): a sub-agent invented a "smoker worked example" with specific numbers and attributed it to Farhi & Gabaix p.4. The operator grepped for it, didn't find it, and removed it as fabricated — but the example turned out to be real. The grep had failed due to line truncation. Both failure modes (agent fabrication AND grep false negatives) are real threats to research integrity.
+This was discovered in a real incident (2026-03-28): a sub-agent quoted a worked example with specific numbers from a published paper, including a page reference. The operator grepped for it, didn't find it, and removed it as fabricated — but the example turned out to be real. The grep had failed due to line truncation. Both failure modes (agent fabrication AND grep false negatives) are real threats to research integrity.
 
 ## Why This Matters Here
 

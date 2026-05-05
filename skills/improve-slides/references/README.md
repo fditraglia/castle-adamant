@@ -13,8 +13,8 @@ Each `.md` file has YAML frontmatter with title, author, source URL, date fetche
 | `cochrane_writing_tips_phd.md` | John Cochrane | essay | Sections on organization, writing, empirical work, seminar presentations |
 | `winston_how_to_speak.md` | Patrick Winston | transcript | MIT lecture; empowerment promise, verbal punctuation, slide minimalism |
 | `bellemare_22_tips.md` | Marc Bellemare | blog | 22-tip checklist; references Keith Head's intro formula |
-| `mckenzie_short_presentation.md` | David McKenzie | blog | Discipline for 15-minute conference talks |
-| `mckenzie_gotcha_seminar.md` | David McKenzie | blog | How to anticipate/handle seminar gotcha questions |
+| `mckenzie_short_presentation.md` | Markus Goldstein & David Evans (World Bank Development Impact blog) | blog | Discipline for 15-minute conference talks |
+| `mckenzie_gotcha_seminar.md` | Florence Kondylis & John Loeser (World Bank Development Impact blog) | blog | How to anticipate/handle seminar gotcha questions |
 | `diebold_how_to_give_a_seminar.md` | Francis Diebold | blog | Mostly points to Shapiro |
 | `dingel_advice.md` | Jonathan Dingel | webpage | Curated links; see secondary sources below |
 

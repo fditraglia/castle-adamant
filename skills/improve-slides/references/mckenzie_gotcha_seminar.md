@@ -1,6 +1,6 @@
 ---
 title: "Gotcha! Tips and tricks for the economics seminar"
-author: "David McKenzie"
+author: "Florence Kondylis and John Loeser"
 url: "https://blogs.worldbank.org/en/impactevaluations/gotcha-tips-and-tricks-economics-seminar"
 date_fetched: 2026-04-20
 type: blog

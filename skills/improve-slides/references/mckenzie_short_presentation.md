@@ -1,6 +1,6 @@
 ---
 title: "Making a short presentation based on your research: 11 tips"
-author: "David McKenzie"
+author: "Markus Goldstein and David Evans"
 url: "https://blogs.worldbank.org/en/impactevaluations/making-short-presentation-based-your-research-11-tips"
 date_fetched: 2026-04-20
 type: blog

@@ -16,7 +16,8 @@ How to Give an Applied Micro Talk
 
 
         Chicago Booth and NBER
-Motivation
+
+Motivation
 
    Your audience does not care about your topic
 
@@ -27,17 +28,19 @@ How to Give an Applied Micro Talk
        anecdotes
        facts
        policy questions
-Question
+
+Question
 
    State a research question
 
        Policy/counterfactual question: what would happen if...?
-       Estimate of an important deep parameter: how forward-looking are
+       Estimate of an important "deep" parameter: how forward-looking are
        consumers?
        Test of an important theoretical prediction: does revenue equivalence
        hold in...
        Or, better yet, all three!
-Not Research Questions
+
+Not Research Questions
 
    Applied research questions are motivated by economics and not the
    economics literature.
@@ -48,17 +51,19 @@ How to Give an Applied Micro Talk
        What happens if we change assumption Z of the X model?
        What happens when I re-estimate so-and-so's model on some other
        data?
-This Paper
+
+This Paper
 
    Outline what your paper does and why
 
    Convey why you have something to add
 
-       Revisit the consumption CAPM using new high-quality consumption
-       data.
-       NOT Revisit the consumption CAPM because no one has estimated it
-       in a few years.
-Preview of Findings
+       "Revisit the consumption CAPM using new high-quality consumption
+       data."
+       NOT "Revisit the consumption CAPM because no one has estimated it
+       in a few years."
+
+Preview of Findings
 
     Assume the audience is about to leave
 
@@ -67,21 +72,24 @@ How to Give an Applied Micro Talk
     Be tangible but terse
 
         Just enough of your methodology so results don't feel like magic
-        Not so much that you crowd out the ndings
-Good Level of Detail
+        Not so much that you crowd out the findings
+
+Good Level of Detail
 
     State adoption of mandatory maternity leave reduces women's wages
     by 5%
 
-        No eect for women past fertile age
-        No eect for men
+        No effect for women past fertile age
+        No effect for men
 
-    Implies approximately $0.75 of every $1 spent on maternity benets
-    are paid by mother
-Not Enough Detail
+    Implies approximately $0.75 of every $1 spent on maternity benefits
+    are "paid" by mother
+
+Not Enough Detail
 
    Incidence of maternity leave policies mostly on wages
-Too Much Detail
+
+Too Much Detail
 
    Across state-years
 
@@ -93,33 +101,36 @@ How to Give an Applied Micro Talk
        $22.99/hour
        Average annual change in women's wages is 1.34%
 
-   Regression model with state and year xed eects
+   Regression model with state and year fixed effects
 
        Weighted by number of observations in state-year
        Exclude outliers using Tukey's method
-       Cluster standard errors (Bertrand Duo Mullainathan 2003)
+       Cluster standard errors (Bertrand Duflo Mullainathan 2003)
 
-   Eect of maternity leave adoption is estimated to be
+   Effect of maternity leave adoption is estimated to be
 
        -$1.70 per hour (SE = $0.30) for women
        $-0.21 per hour (SE = $0.20) for men
 
    Compare to cost of $2.25 per hour of providing leave
-Data
-Goals
+
+Data
+
+Goals
 
    State clearly the source of each variable
 
    Prevent confusion later: no one should be wondering
 
-        Where did that come from?
-        Is that measured at the state level or the county level?
+        "Where did that come from?"
+        "Is that measured at the state level or the county level?"
 
    Anticipate concerns over pure measurement and address them now
 
         Are data sources reliable?
         Do the concepts you measure approximate those in your model?
-Credit
+
+Credit
 
     Be sure to get credit for
 
@@ -130,9 +141,10 @@ How to Give an Applied Micro Talk
     But no one cares that
 
          This dataset took a long time to download
-         There are a lot of dierent ways to weight the data and I had to read a
+         There are a lot of different ways to weight the data and I had to read a
          manual
-Your Underwear
+
+Your Underwear
 
    No one wants to see your underwear
 
@@ -150,15 +162,18 @@ How to Give an Applied Micro Talk
 
         Average wage by state, year and gender, excluding outliers
         (>$100/hour in 2008 dollars)
-Model
-Be Explicit
 
-    Panel data model with year and state xed eects
+Model
 
-    Identication comes from exogenous law changes
-Be More Explicit
+Be Explicit
 
-    Panel data model with year and state xed eects
+    Panel data model with year and state fixed effects
+
+    Identification comes from exogenous law changes
+
+Be More Explicit
+
+    Panel data model with year and state fixed effects
 
 
                                  yit = αi + δt + β xit + εit
@@ -166,10 +181,10 @@ How to Give an Applied Micro Talk
     with
 
            yit   = average wage in state i , year t
-           α = state xed eect
+           α = state fixed effect
              i
 
-           δ = year xed eect
+           δ = year fixed effect
             t
 
            ε = error term
@@ -177,10 +192,11 @@ How to Give an Applied Micro Talk
 
 
 
-    Identication comes from exogenous law changes
-Be Even More Explicit
+    Identification comes from exogenous law changes
 
-   Panel data model with year and state xed eects
+Be Even More Explicit
+
+   Panel data model with year and state fixed effects
 
 
                                 yit = αi + δt + β xit + εit
@@ -188,10 +204,10 @@ How to Give an Applied Micro Talk
    with
 
           yit   = average wage in state i , year t
-          α = state xed eect
+          α = state fixed effect
             i
 
-          δ = year xed eect
+          δ = year fixed effect
            t
 
           ε = error term
@@ -199,35 +215,40 @@ How to Give an Applied Micro Talk
 
 
 
-   Identication:
+   Identification:
                                    E (εit |xit , αi , δt ) = 0,
 
-   i.e. law changes are exogenous conditional on xed eects
-Dene Your Bottom Line
+   i.e. law changes are exogenous conditional on fixed effects
+
+Define Your Bottom Line
 
    Let γ be the average cost (per hour) of providing maternity leave
 
-   Dene β/γ as the fraction of maternity leave costs paid by the worker
-Even Better If
+   Define β/γ as the fraction of maternity leave costs paid by the worker
+
+Even Better If
 
     You can lay out explicit economic assumptions that justify your
     econometric assumptions
 
-    Your model connects directly to well-dened policy or welfare questions
-Pause To
+    Your model connects directly to well-defined policy or welfare questions
+
+Pause To
 
    Discuss the most important vulnerabilities of your modeling approach
 
        Why you think your model is a good approximation
        What you will do to assess plausibility of your assumptions / sensitivity
-Do Not Pause To
+
+Do Not Pause To
 
    Try to anticipate every possible criticism
 
    Talk about the other models you have tried
 
-   Discuss ne points that no one will think of anyway
-By Now
+   Discuss fine points that no one will think of anyway
+
+By Now
 
    The audience
 
@@ -238,12 +259,14 @@ How to Give an Applied Micro Talk
    Otherwise
 
          the audience is lost
-         no one will be able to appreciate your ndings
+         no one will be able to appreciate your findings
          the talk is already over, you just don't know it
 
    No pressure though
-Interlude: Slides
-Principles for Slide Design
+
+Interlude: Slides
+
+Principles for Slide Design
 
     Unlike reader of paper, audience can't skip or browse
 
@@ -252,7 +275,8 @@ How to Give an Applied Micro Talk
     Slides should be clear
 
     Slides should be sparse: no extraneous detail
-Content
+
+Content
 
    While you are talking, some people are not listening
 
@@ -266,22 +290,26 @@ How to Give an Applied Micro Talk
 
    Amount of space you devote should correspond to the emphasis you
    intend
-Pacing
+
+Pacing
 
    No pauses
-Pacing
+
+Pacing
 
    No pauses
 
    Unless
-Pacing
+
+Pacing
 
    No pauses
 
    Unless
 
    You
-Pacing
+
+Pacing
 
    No pauses
 
@@ -290,7 +318,8 @@ How to Give an Applied Micro Talk
    You
 
    Really
-Pacing
+
+Pacing
 
    No pauses
 
@@ -301,7 +330,8 @@ How to Give an Applied Micro Talk
    Really
 
    Want
-Pacing
+
+Pacing
 
    No pauses
 
@@ -314,7 +344,8 @@ How to Give an Applied Micro Talk
    Want
 
    to
-Pacing
+
+Pacing
 
    No pauses
 
@@ -329,7 +360,8 @@ How to Give an Applied Micro Talk
    to
 
    Stress
-Pacing
+
+Pacing
 
    No pauses
 
@@ -346,17 +378,19 @@ How to Give an Applied Micro Talk
    Stress
 
    Something
-Documentation
+
+Documentation
 
    Your paper is a complete description of what you did and what you
    learned
 
-   Slides cannot be completethere is not enough time
+   Slides cannot be complete there is not enough time
 
    Leave documentation to the paper
 
    Use your talk to tell your story
-Scaling
+
+Scaling
 
     A 30 minute talk is not a 90 minute talk where you talk three times
     faster
@@ -364,27 +398,31 @@ How to Give an Applied Micro Talk
           (Hat-tip to Matthew Rabin for teaching me this one.)
 
     Choose emphasis and detail for the amount of time you have
-Results
-Figures
 
-    Use gures wherever possible to tell the story of what is in the data
+Results
+
+Figures
+
+    Use figures wherever possible to tell the story of what is in the data
 
           More honest
           More complete
           More interesting
           More persuasive
-Tables
+
+Tables
 
    Use tables to summarize key magnitudes
 
    Not to
 
-         Show coecient on every control variable (unless these tell an
+         Show coefficient on every control variable (unless these tell an
          important story)
          Show every robustness check you did (can summarize these in bullets)
 
    Always be telling your story
-Bottom Line
+
+Bottom Line
 
    Have a bottom line
 
@@ -396,7 +434,8 @@ How to Give an Applied Micro Talk
    Not just another description of what you did
 
         Estimated the consumption CAPM with high-quality data
-Conclusion
+
+Conclusion
 
    You worked hard on your research
 
@@ -408,19 +447,22 @@ How to Give an Applied Micro Talk
        Understands how you answer it
        Knows why they should believe you
        Walks out of the room knowing what you learned
-And One More Thing
+
+And One More Thing
 
    Practice
-And One More Thing
+
+And One More Thing
 
    Practice
 
    A lot
-And One More Thing
+
+And One More Thing
 
    Practice
 
    A lot
 
    Give talks whenever you can
-
+
