@@ -1,12 +1,12 @@
 ---
-description: Transcribe a Zoom recording with local whisper.cpp, flag off-topic tangents, and summarize into structured meeting notes.
+description: Transcribe a Zoom recording with local whisper.cpp, flag off-topic tangents, attribute speakers, and summarize into structured meeting notes.
 ---
 
 # Zoom Meeting Summary
 
-*v1.1 — Transcribe a Zoom recording and summarize it into meeting notes*
+*v1.2 — Transcribe a Zoom recording, attribute speakers, and summarize it into meeting notes*
 
-Transcribes a Zoom meeting recording using local whisper.cpp, then summarizes the transcript into structured meeting notes with key discussion points, decisions, action items, and open questions.
+Transcribes a Zoom meeting recording using local whisper.cpp, then summarizes the transcript into structured meeting notes with key discussion points, decisions, action items, and open questions — attributing points and action items to the people who raised them.
 
 ## Arguments
 
@@ -96,36 +96,64 @@ Enter numbers to exclude (e.g., "1, 2"), "all" to exclude all, or "none" to keep
 
 Be conservative — only flag segments that are clearly unrelated to the meeting's core topics. When in doubt, keep it in.
 
-Pass the user's exclusion choices to Step 5: the summarizer should skip excluded line ranges.
+Pass the user's exclusion choices to Step 6: the summarizer should skip excluded line ranges.
 
 If no tangents are detected, proceed directly to Step 5.
 
-### Step 5: Summarize
+### Step 5: Build a speaker roster
+
+The transcript has no speaker labels — whisper.cpp does not diarize. To attribute discussion points and action items, build a roster of participants by inference, then confirm it.
+
+1. Scan the transcript for proper names spoken aloud (e.g., "Francis, what do you think?", "as Sarah mentioned") and for self-references that reveal who is talking.
+2. **Verify every candidate name with grep before trusting it** — a name must actually appear in the transcript:
+
+   ```bash
+   grep -n -i "<name>" "<zoom-folder>/transcript.txt"
+   ```
+
+   Drop any name you cannot find. (Castle Adamant principle: attributions come from the text, never from imagination. The *who-said-what* mapping is inference, but the *names themselves* must be grounded in the transcript.)
+3. From the verified names plus turn-taking, infer the set of participants.
+
+Present the inferred roster to the user with AskUserQuestion to confirm, fix spellings, or add anyone who was present but never named aloud:
+
+```
+I inferred these participants from the transcript:
+1. Francis
+2. Sarah
+3. (a third voice I couldn't name)
+
+Confirm, fix spellings, or add anyone I missed.
+```
+
+Pass the confirmed roster to the summarizer in Step 6. If you genuinely cannot identify speakers (e.g., solo dictation or hopelessly tangled cross-talk), tell the user and fall back to unattributed notes.
+
+### Step 6: Summarize
 
 **This step MUST be dispatched to a sub-agent** to prevent contamination from the main conversation's context. The main conversation may contain prior analysis of the same topics discussed in the meeting — if the summarizer can see that analysis, it will echo it back rather than independently capturing what was actually said.
 
 Launch an Agent (subagent_type: "general-purpose") with a prompt that includes:
 
 1. The full transcript text (with any excluded line ranges removed)
-2. The contents of CLAUDE.md (if it exists in the current project), for domain context only
-3. The following summarization instructions:
+2. The confirmed speaker roster from Step 5
+3. The contents of CLAUDE.md (if it exists in the current project), for domain context only
+4. The following summarization instructions:
 
 > Produce a structured meeting summary containing:
 >
-> 1. **Key discussion points** — the main topics and ideas discussed
+> 1. **Key discussion points** — the main topics and ideas discussed, attributed to who raised them where the transcript makes it clear
 > 2. **Decisions made** — anything that was agreed upon
-> 3. **Action items / next steps** — concrete tasks arising from the meeting
+> 3. **Action items / next steps** — concrete tasks arising from the meeting, with an owner where clear
 > 4. **Open questions** — unresolved issues raised during the meeting
 >
 > Keep the tone concise and factual. Use CLAUDE.md context only to make terminology precise and domain-appropriate — do NOT introduce information from outside the transcript.
 >
-> **Important**: The transcript does not identify speakers. Do NOT guess or attribute statements to specific people in the discussion points. For action items, use placeholder names like "TBD" and ask the user to assign them during review.
+> **Speaker attribution**: Use the confirmed speaker roster to attribute discussion points and action items to who said them, based on contextual cues in the transcript (who is addressed, turn-taking, self-reference). Attribute only people on the roster — never introduce a name that is not on it. When the speaker of a given point is genuinely unclear, leave it unattributed rather than forcing a guess. For action items, name the owner when the transcript makes it clear, otherwise mark the owner as "TBD" for the user to assign during review.
 >
 > Return ONLY the summary content (no preamble). Use markdown formatting.
 
-The sub-agent's output is the summary text. Use it directly in Step 6.
+The sub-agent's output is the summary text. Use it directly in Step 7.
 
-### Step 6: Append to meeting notes
+### Step 7: Append to meeting notes
 
 Look for a meeting notes file in the current project:
 1. `notes/meeting-notes.md`
@@ -135,7 +163,7 @@ If found, insert the summary as a new `## Meeting <date>` section **immediately 
 
 If no meeting notes file exists, create `notes/meeting-notes.md` with a `# Meeting Notes` heading and the new entry.
 
-### Step 7: Clean up
+### Step 8: Clean up
 
 Remove the temporary WAV file:
 
@@ -159,3 +187,4 @@ Report to the user:
 - **Model**: Change the whisper model path for speed vs. accuracy trade-off
 - **Zoom folder**: Change `~/Documents/Zoom/` if recordings are stored elsewhere
 - **Meeting notes location**: The skill auto-detects; create the file where you want it
+- **Speaker attribution**: Currently inference-based — speakers are inferred from contextual cues in the transcript (names spoken aloud, turn-taking, self-reference), grep-verified against the transcript, and confirmed with the user (Step 5). This works well when participants address each other by name. If inference proves unreliable for a given meeting style, the ground-truth alternative is true diarization: replace whisper.cpp in Step 3 with whisperX + pyannote (requires a HuggingFace token and is slower on CPU), which emits real `SPEAKER_NN` turns; Step 5 would then map those labels to names instead of inferring participants.
