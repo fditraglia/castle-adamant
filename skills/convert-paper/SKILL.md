@@ -15,6 +15,8 @@ convert-paper <PDF_PATH> -o <OUTPUT_DIR>
 convert-paper <PDF_PATH> -o <OUTPUT_DIR> --backend mineru
 ```
 
+**Convert ONE PDF at a time — never run conversions concurrently.** Both backends are GPU/compute-heavy and the machine has a single GPU; running two at once will overload it. When given multiple PDFs, convert the first to completion (including cleanup, or at least until the CLI exits), then start the next. Do NOT background conversions to parallelize them.
+
 ### Backend choice
 
 Two backends are available:
