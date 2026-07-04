@@ -13,23 +13,42 @@ import sys
 from pathlib import Path
 
 
+def _clean_author(s: str) -> str:
+    """Strip LaTeX cruft from an author string and normalize whitespace."""
+    s = re.sub(r"\\protect\b", "", s)
+    s = re.sub(r"\\[a-zA-Z]+", "", s)  # drop stray control words (e.g. \emph)
+    s = s.replace("~", " ").replace("{", "").replace("}", "")
+    s = re.sub(r"\s+", " ", s).strip().rstrip(",")
+    return s
+
+
 def parse_bbl_natbib(text: str) -> dict[str, str]:
-    """Parse natbib-style .bbl: \\bibitem[Author(Year)]{key}"""
+    """Parse natbib-style .bbl.
+
+    Handles both the plain ``\\bibitem[Author(Year)]{key}`` form and the
+    ``\\bibitem[\\citeauthoryear{full}{abbrev}{year}]{key}`` form emitted by
+    many .bst styles (where the year is in braces, not parentheses).
+    """
     entries = {}
-    for m in re.finditer(
-        r"\\bibitem\[([^\]]+)\]\{([^}]+)\}", text
-    ):
+    for m in re.finditer(r"\\bibitem\[([^\]]+)\]\{([^}]+)\}", text):
         display, key = m.group(1), m.group(2)
-        # natbib format: "Author(Year)" or "Author and Author(Year)"
-        # Extract author and year parts
+        # Format A: \citeauthoryear{full}{abbrev}{year} — use the abbrev form.
+        cay = re.search(
+            r"\\citeauthoryear\{.*?\}\{([^{}]*)\}\{(\d{4}[a-z]?)\}",
+            display, re.DOTALL,
+        )
+        if cay:
+            entries[key] = {"author": _clean_author(cay.group(1)), "year": cay.group(2)}
+            continue
+        # Format B: "Author(Year)" / "Author and Author(Year)".
         year_match = re.search(r"\((\d{4}[a-z]?)\)", display)
         if year_match:
-            year = year_match.group(1)
-            author = display[: year_match.start()].strip().rstrip(",")
-            entries[key] = {"author": author, "year": year}
-        else:
-            # Fallback: use the whole display string
-            entries[key] = {"display": display.strip()}
+            entries[key] = {
+                "author": _clean_author(display[: year_match.start()]),
+                "year": year_match.group(1),
+            }
+        # else: unparseable display — skip it, so the raw [@key] survives in the
+        # text rather than injecting LaTeX cruft.
     return entries
 
 
@@ -53,11 +72,11 @@ def parse_bbl_biblatex(text: str) -> dict[str, str]:
             block,
             re.DOTALL,
         )
-        family_match = re.search(r"\{family=\{([^}]+)\}", block)
+        family_match = re.search(r"family=\{([^}]+)\}", block)
         if family_match:
             author = family_match.group(1)
             # Check for multiple authors
-            family_all = re.findall(r"\{family=\{([^}]+)\}", block)
+            family_all = re.findall(r"family=\{([^}]+)\}", block)
             if len(family_all) == 2:
                 author = f"{family_all[0]} and {family_all[1]}"
             elif len(family_all) > 2:
@@ -65,7 +84,7 @@ def parse_bbl_biblatex(text: str) -> dict[str, str]:
 
         # Extract year
         year = None
-        year_match = re.search(r"\\field\{year\}\{(\d{4})\}", block)
+        year_match = re.search(r"\\field\{(?:year|date)\}\{(\d{4})", block)
         if year_match:
             year = year_match.group(1)
 
@@ -144,14 +163,40 @@ def resolve_citations(md: str, entries: dict[str, dict]) -> str:
     md = re.sub(r"\\citep\{([^}]+)\}", replace_citep, md)
     md = re.sub(r"\\cite\{([^}]+)\}", replace_cite, md)
 
-    # Pattern 2: Pandoc may have already stripped the \cite command and left
-    # bare keys or bracketed keys like [smith2024] or smith2024
-    # This is harder to do safely without false positives, so we only do it
-    # for keys that look like citation keys (author+year pattern) and appear
-    # in our entries dict.
-    for key in entries:
-        # Replace [key] with (Author, Year) — likely a numeric-style citation
-        md = md.replace(f"[{key}]", f"({format_cite(entries[key], 'parenthetical').strip('()')})")
+    # Pattern 2: Pandoc citation syntax (the common case — Pandoc converts
+    # \citep/\citet to [@key], [@k1; @k2], [-@key], or bare @key / -@key).
+    def _one(sign: str, key: str, textual: bool) -> str:
+        e = entries[key]
+        if "display" in e:
+            return e["display"]
+        if sign == "-":  # author suppressed → year only
+            return e["year"]
+        return f"{e['author']} ({e['year']})" if textual else f"{e['author']}, {e['year']}"
+
+    # A citation key is either bare (may contain hyphens) or, when it holds
+    # special characters, Pandoc brace-wraps it: @{d'haultfouille2012}.
+    KEY = r"(?:\{[^}]+\}|[\w:-]+)"
+
+    # Bracketed groups: [@k], [-@k], [@k1; @k2 ...] → (Author, Year; ...)
+    def replace_bracket(m):
+        keys = [(s, k.strip("{}")) for s, k in re.findall(r"(-?)@(" + KEY + r")", m.group(0))]
+        if not any(k in entries for _, k in keys):
+            return m.group(0)  # nothing resolvable; leave untouched
+        parts = [_one(s, k, textual=False) if k in entries else k for s, k in keys]
+        return "(" + "; ".join(parts) + ")"
+
+    md = re.sub(r"\[(?:-?@" + KEY + r"(?:\s*;\s*)?)+\]", replace_bracket, md)
+
+    # Bare author-in-text keys: @key → Author (Year); -@key → Year.
+    def replace_bare(m):
+        sign, key = m.group(1), m.group(2).strip("{}")
+        if key not in entries:
+            return m.group(0)
+        if sign == "-" and "display" not in entries[key]:
+            return entries[key]["year"]
+        return _one(sign, key, textual=True)
+
+    md = re.sub(r"(?<![\w@\[])(-?)@(" + KEY + r")", replace_bare, md)
 
     return md
 
