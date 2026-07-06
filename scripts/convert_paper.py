@@ -71,7 +71,9 @@ def run_mineru(pdf_path: Path, output_dir: Path) -> Path:
     cmd = ["mineru", "-p", str(pdf_path), "-o", str(tmp_dir)]
 
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+        # 1 hour: long/proof-dense papers (60+ pp) plus first-run model
+        # downloads can easily exceed the old 10-minute cap.
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=3600)
     except FileNotFoundError:
         print(
             "Error: mineru not found. Install with: uv tool install \"mineru[all]\"",
