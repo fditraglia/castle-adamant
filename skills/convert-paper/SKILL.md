@@ -19,14 +19,18 @@ convert-paper <PDF_PATH> -o <OUTPUT_DIR> --backend mineru
 
 ### Backend choice
 
-Two backends are available:
+Two backends are available. The distinction is pipeline type — a vision-language model (mineru) versus a lightweight OCR/layout pipeline (marker) — NOT "equation-heavy versus not." The guidance below is grounded in the benchmarks in `castle-adamant/benchmarks/README.md` (findings of 2026-03-23 and 2026-07-06); consult that file before changing this section.
 
-- **marker** (default) — good on modern PDFs with embedded text. Runs on the Apple Silicon GPU via PyTorch/MPS (NOT CPU), but slower than mineru. Runtime scales with page count and the number of detected text regions, so long or proof-dense papers (60+ pages) can take 30+ minutes — this is normal, not a hang. Emits `<!-- p.N -->` page markers (see note below).
-- **mineru** — faster than marker on Apple Silicon (uses the GPU via MLX, Apple's native ML framework), and better on equations, OCR-heavy content, and old scanned papers. Does not emit page markers. Installed separately: `uv tool install "mineru[all]"`.
+- **marker** (default) — a lightweight OCR/layout pipeline (surya models via PyTorch). Good on modern PDFs with embedded text; on hard scans it garbles unusual glyphs and can silently drop content (the 2026-03 benchmark lost a whole equation), which a cleanup agent cannot recover. Runtime scales with page count and the number of detected text regions, so long or proof-dense papers (60+ pages) can take 30+ minutes — this is normal, not a hang. Emits `<!-- p.N -->` page markers (see note below).
+- **mineru** — a vision-language-model pipeline (MLX on Apple Silicon); faster than marker in the benchmarks. Near-perfect prose OCR even on hard scans, but NOT a faithful transcript: its language-model prior silently corrects some of the source's typos while preserving others, and it structurally breaks dense displayed equations. Outputs HTML tables and fragments multi-panel figures — recoverable by the cleanup agent. Does not emit page markers. Installed separately: `uv tool install "mineru[all]"`.
 
-Both backends are GPU-bound on Apple Silicon — the difference is MLX (mineru) vs PyTorch/MPS (marker), NOT CPU vs GPU. That shared single GPU is why conversions must be serialized (see the one-at-a-time rule above).
+Conversions must still be serialized (see the one-at-a-time rule above) regardless of backend.
 
-Choose by the PDF: `--backend mineru` for old, scanned, large, or equation-heavy papers (faster and better on math); marker for clean modern papers. When in doubt, mineru is the safer default for speed and math fidelity.
+How to choose:
+
+- **Clean, modern, digitally typeset PDF**: either backend works, equations included; marker gives page markers and markdown tables, mineru gives throughput.
+- **Old, scanned, degraded, or typographically hostile PDF**: mineru — but the 2026-07-06 benchmark found no single channel trustworthy on hard scans, so have the cleanup sub-agent verify dense displayed equations and any flagged ambiguities against the page images (Read the PDF pages) rather than trusting the transcript.
+- **When exact faithfulness to the source text matters** (historical or typescript material): treat the page images as ground truth for every disputed token, since mineru silently normalizes some author errors.
 
 **Page markers are a minor marker-only side effect, not a reason to choose marker.** Only weight them if the user specifically needs page-level citations back to the source PDF; otherwise ignore them in the decision. (When a paper is converted with mineru, there simply are no `<!-- p.N -->` markers — that's fine, and Step 2a below does not apply.)
 
