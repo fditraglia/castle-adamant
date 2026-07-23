@@ -54,12 +54,25 @@ This returns Atom XML with title, authors, and year.
 
 ## Step 2: Inventory the project
 
-Before converting, scan the LaTeX source to understand what we're working with. Read the main `.tex` file and report:
+Before converting, scan the LaTeX source to understand what we're working with. Read the main `.tex` file (or the flattened `<ID>.flat.tex` for arXiv sources) and report:
 
 - All `\input{}`/`\include{}` targets
 - Bibliography file(s) — look for `\bibliography{...}` or `\addbibresource{...}`
 - Image references — grep for `\includegraphics` and note the file formats
 - Whether there are TikZ/PGFPlots figures (inline code that generates images at compile time)
+
+### Deterministic warning scan
+
+Run this fixed scan over the source so the report flags the same categories every time, rather than relying on the eyeball pass above to catch them. Point it at the flattened `.tex` for arXiv sources, or the main `.tex` for local ones:
+
+```bash
+TEX=<flattened-or-main.tex>
+grep -qE '\\begin\{tikzpicture\}|\\usepackage.*\{tikz\}' "$TEX" && echo "WARN: TikZ present (renders at compile time; no image file to copy)"
+grep -q '\\includegraphics' "$TEX"                            && echo "WARN: \\includegraphics present (figures not inlined — handle in Step 4)"
+grep -qE '\\begin\{algorithm\}|\\begin\{algorithmic\}'  "$TEX" && echo "WARN: algorithm environment present (Pandoc often drops these — check Step 5)"
+```
+
+Separately, note "no `.bib` or `.bbl` found" if the bibliography search in Step 3 turns up neither. Carry every warning raised here into the Step 7 report; each one corresponds to a downstream step that needs manual attention.
 
 ## Step 3: Convert with Pandoc
 
@@ -132,6 +145,7 @@ references/<name>/
 
 Tell the user:
 - Conversion complete, where the output is
+- The warnings from the Step 2 scan (TikZ, `\includegraphics`, algorithm environments, missing bibliography), and how each was handled
 - How citations were handled (resolved via `.bib` or left as-is)
 - Any images that were converted (PDF→PNG) or flagged (TikZ)
 - Any Pandoc artifacts that were fixed
