@@ -155,13 +155,15 @@ The sub-agent's output is the summary text. Use it directly in Step 7.
 
 ### Step 7: Append to meeting notes
 
-Look for a meeting notes file in the current project:
-1. `notes/meeting-notes.md`
-2. `meeting-notes.md`
+Determine where the meeting notes live, in this order:
 
-If found, insert the summary as a new `## Meeting <date>` section **immediately after the first top-level heading** (reverse chronological order — newest at top). Extract the meeting date from the Zoom folder name (format: `M/D/YYYY`).
+1. **A location stated in the project's CLAUDE.md or README.md.** Some projects span several repos and keep one canonical meeting-notes file; if the current project's CLAUDE.md or README names a meeting-notes location, use that path.
+2. **A meeting notes file in the current project**: `notes/meeting-notes.md`, `meetings/meeting-notes.md`, or `meeting-notes.md`.
+3. If neither exists, create `notes/meeting-notes.md` with a `# Meeting Notes` heading.
 
-If no meeting notes file exists, create `notes/meeting-notes.md` with a `# Meeting Notes` heading and the new entry.
+**Redirect stubs**: if the file found in step 2 contains a line of the form `Canonical location: <path>` and no meeting entries, it is a stub pointing at the real notes file — append the summary to the file at `<path>` instead. Never add entries to a stub.
+
+Insert the summary as a new dated section **immediately after the first top-level heading** (reverse chronological order — newest at top), extracting the meeting date from the Zoom folder name. Match the target file's existing conventions — its date-heading format (e.g. `## 2026-08-05` vs `## Meeting 8/5/2026`), any participants line, and section style — rather than imposing a new format. For a newly created file, use `## Meeting <M/D/YYYY>`.
 
 ### Step 8: Clean up
 
