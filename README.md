@@ -55,6 +55,14 @@ For capturing context — meetings and handwritten notes — to refer back to (o
 | `/zoom-summary` | Transcribe a Zoom recording with local [whisper.cpp](https://github.com/ggerganov/whisper.cpp), flag off-topic tangents, summarize into meeting notes |
 | `/transcribe-notes` | Faithfully transcribe handwritten note PDFs (e.g. GoodNotes) into markdown or Quarto, without embellishing the author's material |
 
+### Interface design
+
+| Skill | What it does |
+|---|---|
+| `ui-restraint` | Applies Taylor Finley's [LLM UI Smells & How to Avoid Them](https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb), a catalog of the design tics LLMs leave in interfaces, whenever Claude builds or restyles one, and runs its checklist as an audit pass before the work is reported finished. Also runs on request as an audit of an existing interface. |
+
+The guide is not stored in this repository. `scripts/fetch-ui-smells.sh` downloads its latest revision into `skills/ui-restraint/upstream/` (gitignored), falling back to [a fork](https://gist.github.com/fditraglia/1f50d7ac58a7e3cf2e6f7e9334508f30) if the original is unavailable.
+
 ### In progress
 
 - `improve-slides` — academic-talks corpus (synthesis of advice + author's own views) collected as substrate for a future skill that critiques slide decks. See `skills/improve-slides/`.
@@ -110,6 +118,9 @@ uv tool install .
 # Download the third-party advisor style guides (optional, for the advisor-* skills)
 bash scripts/fetch-advisors.sh
 
+# Download the LLM UI Smells guide (for the ui-restraint skill)
+bash scripts/fetch-ui-smells.sh
+
 # Install all skills as global Claude Code slash commands
 bash scripts/install-skills.sh
 ```
@@ -119,6 +130,7 @@ To update after pulling changes:
 ```bash
 uv tool install --force .
 bash scripts/fetch-advisors.sh
+bash scripts/fetch-ui-smells.sh
 bash scripts/install-skills.sh
 ```
 

@@ -22,6 +22,7 @@ Paper-writing tools for Claude Code.
 - `advisor-feedback` — run one published advisor style guide (Andrews or Shapiro) over an artifact, then verify every anchor and citation
 - `advisor-panel` — both guides in parallel, blind to each other, merged into agreements / open judgment calls / unique points
 - `advisor-ask` — short answers to research and career questions, using Shapiro's guide
+- `ui-restraint` — applies Taylor Finley's "LLM UI Smells" gist as written when building or auditing an interface. The gist has no license: `scripts/fetch-ui-smells.sh` downloads it into `skills/ui-restraint/upstream/` (gitignored), falling back to a fork under fditraglia. Do not commit its text or add rules of our own to the wrapper.
 
 ## Third-party advisor style guides
 

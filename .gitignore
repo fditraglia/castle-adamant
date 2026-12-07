@@ -10,3 +10,5 @@ skills/*-workspace/
 # Third-party advisor style guides, fetched by scripts/fetch-advisors.sh.
 # Not redistributed — see docs/advisors.md.
 skills/_advisors/
+# Taylor Finley's LLM UI Smells gist, fetched by scripts/fetch-ui-smells.sh.
+skills/ui-restraint/upstream/
