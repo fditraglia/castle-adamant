@@ -7,3 +7,6 @@ build/
 benchmarks/results/
 .claude/
 skills/*-workspace/
+# Third-party advisor style guides, fetched by scripts/fetch-advisors.sh.
+# Not redistributed — see docs/advisors.md.
+skills/_advisors/

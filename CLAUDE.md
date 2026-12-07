@@ -19,6 +19,20 @@ Paper-writing tools for Claude Code.
 - `zoom-summary` — transcribe Zoom recording with local whisper.cpp, flag off-topic tangents, summarize into meeting notes
 - `synthesize-papers` — 4 parallel sub-agents (themes, methods, disagreements, genealogy) synthesize multiple `SUMMARY.md` files into `SYNTHESIS.md`
 - `second-opinion` — independent review of Claude's work via OpenAI Codex, with steelmanning sub-agents to counter creator bias
+- `advisor-feedback` — run one published advisor style guide (Andrews or Shapiro) over an artifact, then verify every anchor and citation
+- `advisor-panel` — both guides in parallel, blind to each other, merged into agreements / open judgment calls / unique points
+- `advisor-ask` — short answers to research and career questions, using Shapiro's guide
+
+## Third-party advisor style guides
+
+The `advisor-*` skills execute style guides published by Isaiah Andrews (MIT) and Jesse Shapiro (Harvard). **That material is not in this repository.** Neither file is distributed under a license, and both authors expect to revise, so `scripts/fetch-advisors.sh` downloads them into `skills/_advisors/` (gitignored) and symlinks `~/.claude/advisors` for a stable path. Do not copy their text into the repository or commit it. Full explanation in `docs/advisors.md`.
+
+Two things to know when editing these skills:
+
+- The wrapper skills deliberately contain **no review rules of their own**. The rules belong to the advisors. A wrapper's job is preparing a greppable source, running the advisors' own optional sub-agent patterns, verifying output, and reporting provenance. Resist the urge to add review advice to a wrapper — put it in a new skill instead.
+- Andrews's `SKILL.md` refers to `procedure.md` and `exemplars.md` by relative path, which is why `install-skills.sh` symlinks whole skill directories rather than a single `SKILL.md`.
+
+Shapiro's guide asks for concrete literature pointers and reading lists, which is the single largest fabrication vector in the repo. Citations from these skills must be confirmed against the artifact's own bibliography or a web search, and deleted otherwise — never presented flagged as uncertain.
 
 ## Design Principle: Ground Truth Verification
 

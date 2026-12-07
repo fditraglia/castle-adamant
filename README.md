@@ -32,6 +32,20 @@ These skills form a pipeline. Run them in order on any paper.
 
 Use after any skill to verify its output: `/second-opinion check my proof verification of Teicher 1963`
 
+### Advisor feedback
+
+Isaiah Andrews (MIT) and Jesse Shapiro (Harvard) have each published a guide describing how they advise PhD students, written so that a language model can follow it. These skills execute those guides and verify the resulting feedback. The guides are not stored in this repository; `scripts/fetch-advisors.sh` downloads them from the authors' own pages.
+
+| Skill | What it does |
+|---|---|
+| `/advisor-feedback` | Run one advisor's guide over a draft, deck, abstract, or draft response to referees → `ADVISOR-FEEDBACK.md` |
+| `/advisor-panel` | Run both guides in parallel, blind to each other, then sort into agreements, open judgment calls, and points unique to one reviewer → `ADVISOR-PANEL.md` |
+| `/advisor-ask` | Ask a research or career question — what to work on next, whether to submit, which audience and venue — and get a short reply |
+
+Installing also makes Andrews's own skill available on its own, as `/research-feedback-ia`, exactly as he distributes it.
+
+Every page reference, quotation, number, and citation in the output is checked against the source with Grep and Read before you see it. Anything that fails the check is deleted. Run `/convert-paper` or `/convert-tex-paper` first so that page anchors can be verified mechanically. See [`docs/advisors.md`](docs/advisors.md) for provenance, what each guide covers, and where these skills fail.
+
 ### Meetings & notes
 
 For capturing context — meetings and handwritten notes — to refer back to (or have Claude refer back to) while writing.
@@ -49,8 +63,8 @@ For capturing context — meetings and handwritten notes — to refer back to (o
 
 - Query converted papers for specific information with page references
 - Notation consistency checker
-- Exposition reviewer
-- Referee comment response helper
+
+(Exposition review and help with a response to referees are both covered by `/advisor-feedback`.)
 
 ## Prerequisites
 
@@ -68,6 +82,10 @@ For capturing context — meetings and handwritten notes — to refer back to (o
 ### Cross-model verification
 
 - **OpenAI Codex CLI** — `codex` must be installed and authenticated. See the [Codex CLI repo](https://github.com/openai/codex) for setup.
+
+### Advisor feedback
+
+- **`curl` and `unzip`**, and network access, to run `scripts/fetch-advisors.sh`. The advisor style guides are hosted on the authors' own faculty pages and are not distributed with this repo. See [`docs/advisors.md`](docs/advisors.md).
 
 ### Zoom transcription
 
@@ -89,6 +107,9 @@ cd castle-adamant
 # Install the Python CLI tools (convert-paper, resolve-bbl-citations)
 uv tool install .
 
+# Download the third-party advisor style guides (optional, for the advisor-* skills)
+bash scripts/fetch-advisors.sh
+
 # Install all skills as global Claude Code slash commands
 bash scripts/install-skills.sh
 ```
@@ -97,8 +118,11 @@ To update after pulling changes:
 
 ```bash
 uv tool install --force .
+bash scripts/fetch-advisors.sh
 bash scripts/install-skills.sh
 ```
+
+Re-run `fetch-advisors.sh` periodically. Both advisors describe their guide as a work in progress and expect to revise it.
 
 After running the install script, restart Claude Code (close and reopen the window in VS Code, or restart the CLI) to pick up new skills.
 
@@ -114,6 +138,9 @@ Inside any project with Claude Code:
 /check-proofs references/Smith2024/
 /second-opinion check my summary of Smith 2024
 /zoom-summary
+/advisor-feedback references/my-draft/draft.md
+/advisor-panel slides/jmp-talk.pdf
+/advisor-ask should I post this to arXiv before the conference deadline?
 ```
 
 Papers are stored in `references/<name>/` with the converted markdown, summary, and proof check as siblings:
